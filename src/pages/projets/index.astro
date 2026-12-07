@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projets')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base title="Projets" description="Les projets d'Alex Leblanc : guides, modèles Typst, thèmes Omarchy et plus.">
+	<header class="page-header container">
+		<p class="path" data-stagger-in style="--stagger: 0"><span class="prompt">~</span>/projets/</p>
+		<h1 data-stagger-in style="--stagger: 1">Projets</h1>
+		<p class="lead" data-stagger-in style="--stagger: 2">
+			Des guides, des modèles et des thèmes. Le code de la plupart des projets est sur GitHub.
+		</p>
+	</header>
+
+	<section class="container list">
+		<div class="grid" style="--min: 300px" data-stagger>
+			{projects.map((project) => <ProjectCard project={project} />)}
+		</div>
+	</section>
+</Base>
+
+<style>
+	.list {
+		padding-bottom: 6rem;
+	}
+</style>

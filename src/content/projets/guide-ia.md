@@ -1,0 +1,9 @@
+---
+title: L'IA comme partenaire de projet
+description: Guide pour les étudiants en Sciences de la nature, avec des outils, des sites et onze idées de projets à réaliser avec un agent de programmation.
+date: 2026-12-07
+tags: [Guide, Éducation, IA]
+link: /ressources/
+featured: true
+hue: 95
+---

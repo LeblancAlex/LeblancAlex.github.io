@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Page introuvable">
+	<section class="container nf">
+		<p class="path"><span class="prompt">$</span> cd {Astro.url.pathname}</p>
+		<p class="err">bash: cd: aucun fichier ou dossier de ce nom</p>
+		<h1>404</h1>
+		<p class="lead">Cette page n'existe pas ou a été déplacée.</p>
+		<a href="/" class="btn btn-primary">
+			Retour à l'accueil
+			<Icon name="arrow" size={16} />
+		</a>
+	</section>
+</Base>
+
+<style>
+	.nf {
+		padding-block: clamp(5rem, 14vw, 9rem);
+	}
+
+	.err {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--warn);
+	}
+
+	h1 {
+		margin-top: 2rem;
+		font-family: var(--font-mono);
+		font-size: clamp(4rem, 14vw, 8rem);
+		font-weight: 700;
+		color: var(--brand);
+		line-height: 1;
+	}
+
+	.lead {
+		margin: 1rem 0 2rem;
+		color: var(--text-secondary);
+	}
+</style>

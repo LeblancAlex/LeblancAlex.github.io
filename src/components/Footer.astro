@@ -1,0 +1,135 @@
+---
+import { LINKS, NAV, SITE } from '../config';
+import { THEMES } from '../data/themes';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer band">
+	<div class="container cols">
+		<div class="brand">
+			<p class="name">{SITE.name}</p>
+			<p class="muted">{SITE.description}</p>
+		</div>
+
+		<div>
+			<p class="label">Site</p>
+			<ul>
+				{NAV.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+			</ul>
+		</div>
+
+		<div>
+			<p class="label">Ailleurs</p>
+			<ul>
+				{
+					LINKS.map(({ label, href }) => (
+						<li>
+							<a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div>
+			<p class="label" id="footer-themes">Thèmes</p>
+			<ul role="radiogroup" aria-labelledby="footer-themes">
+				{
+					THEMES.map((t) => (
+						<li>
+							<button type="button" role="radio" aria-checked="false" data-theme-option={t.id} class="theme-link">
+								{t.id}/
+							</button>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+
+	<div class="container legal">
+		<p>© {year} {SITE.name}</p>
+		<p>
+			Fait avec <a class="link" href="https://astro.build" target="_blank" rel="noopener">Astro</a>, hébergé sur GitHub Pages.
+		</p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: 0;
+		padding: 3.5rem 0 2rem;
+		font-size: 0.875rem;
+	}
+
+	.cols {
+		display: grid;
+		grid-template-columns: 2fr repeat(3, 1fr);
+		gap: 2rem;
+	}
+
+	.name {
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.muted {
+		margin-top: 0.4rem;
+		max-width: 30ch;
+		color: var(--text-muted);
+	}
+
+	ul {
+		list-style: none;
+		margin-top: 0.75rem;
+		display: grid;
+		gap: 0.4rem;
+	}
+
+	ul a,
+	.theme-link {
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out;
+	}
+
+	ul a:hover,
+	.theme-link:hover,
+	.theme-link[aria-checked='true'] {
+		color: var(--brand);
+	}
+
+	.theme-link {
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.legal {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border-subtle);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	@media (max-width: 760px) {
+		.cols {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.brand {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

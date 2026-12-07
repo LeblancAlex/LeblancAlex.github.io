@@ -1,0 +1,85 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { THEMES } from '../data/themes';
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const themeIds = THEMES.map((t) => t.id);
+
+// Animation de changement de page appliquée au contenu principal.
+const pageAnimation = {
+	old: { name: 'page-out', duration: '0.15s', easing: 'ease-in', fillMode: 'both' },
+	new: { name: 'page-in', duration: '0.4s', easing: 'cubic-bezier(0.21, 0.47, 0.32, 0.98)', fillMode: 'both' },
+};
+const mainTransition = { forwards: pageAnimation, backwards: pageAnimation };
+---
+
+<!doctype html>
+<html lang={SITE.lang} data-theme={themeIds[0]}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content="fr_CA" />
+
+		<Font cssVariable="--font-geist" preload />
+		<Font cssVariable="--font-jetbrains" preload />
+
+		<!-- Thème et classe .js appliqués avant l'affichage, et conservés entre les pages. -->
+		<script is:inline define:vars={{ themeIds }}>
+			(() => {
+				const pick = () => {
+					const stored = localStorage.getItem('theme');
+					if (stored && themeIds.includes(stored)) return stored;
+					return matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : themeIds[0];
+				};
+				const setup = (doc) => {
+					doc.documentElement.dataset.theme = pick();
+					doc.documentElement.classList.add('js');
+				};
+				setup(document);
+				if (!window.__themeHooked) {
+					window.__themeHooked = true;
+					document.addEventListener('astro:before-swap', (e) => setup(e.newDocument));
+				}
+			})();
+		</script>
+
+		<ClientRouter />
+	</head>
+	<body>
+		<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+		<Header />
+
+		<main id="contenu" transition:animate={mainTransition}>
+			<slot />
+		</main>
+
+		<Footer />
+
+		<script>
+			import '../scripts/effects';
+		</script>
+	</body>
+</html>

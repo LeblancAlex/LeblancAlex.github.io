@@ -1,0 +1,95 @@
+---
+import Icon from './Icon.astro';
+import { domaine, normaliser, type Lien } from '../data/ressources';
+
+interface Props {
+	item: Lien;
+}
+
+const { item } = Astro.props;
+const label = item.label ?? domaine(item.url);
+---
+
+<li data-search={normaliser(`${item.nom} ${item.description} ${label}`)}>
+	<a href={item.url} target="_blank" rel="noopener" class="row">
+		<span class="name">{item.nom}</span>
+		<span class="desc">{item.description}</span>
+		<span class="url">
+			{label}
+			<Icon name="external" size={13} />
+			<span class="sr-only"> (nouvel onglet)</span>
+		</span>
+	</a>
+</li>
+
+<style>
+	li {
+		list-style: none;
+	}
+
+	li + li {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.row {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(10rem, 15rem) 1fr auto;
+		align-items: baseline;
+		gap: 0.25rem 1.5rem;
+		padding: 0.85rem 1.1rem;
+		transition: background-color var(--fast) ease-out;
+	}
+
+	.row::before {
+		content: '';
+		position: absolute;
+		left: -1px;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: var(--brand);
+		transform: scaleY(0);
+		transition: transform 0.3s var(--ease-snap);
+	}
+
+	.row:hover {
+		background: var(--surface-2);
+	}
+
+	.row:hover::before,
+	.row:focus-visible::before {
+		transform: scaleY(1);
+	}
+
+	.name {
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.desc {
+		font-size: 14px;
+		color: var(--text-secondary);
+	}
+
+	.url {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		white-space: nowrap;
+		transition: color var(--fast) ease-out;
+	}
+
+	.row:hover .url {
+		color: var(--brand);
+	}
+
+	@media (max-width: 760px) {
+		.row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

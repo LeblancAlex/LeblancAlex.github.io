@@ -1,0 +1,72 @@
+---
+// Image de couverture générée : une petite grille de pixels propre à chaque projet.
+interface Props {
+	seed: string;
+	hue: number;
+}
+
+const { seed, hue } = Astro.props;
+const COLS = 24;
+const ROWS = 9;
+
+// Générateur pseudo-aléatoire déterministe à partir du titre.
+let h = 2166136261;
+for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+const rand = () => {
+	h = Math.imul(h ^ (h >>> 15), 2246822507);
+	h = Math.imul(h ^ (h >>> 13), 3266489909);
+	return ((h ^= h >>> 16) >>> 0) / 4294967296;
+};
+const fx = 0.3 + rand() * 0.5;
+const fy = 0.4 + rand() * 0.6;
+const phase = rand() * Math.PI * 2;
+
+const cells: { x: number; y: number; o: number; d: number }[] = [];
+for (let y = 0; y < ROWS; y++) {
+	for (let x = 0; x < COLS; x++) {
+		const wave = Math.sin(x * fx + phase) + Math.cos(y * fy - x * 0.15);
+		const v = (wave + 2) / 4 + (rand() - 0.5) * 0.35;
+		if (v < 0.42) continue;
+		cells.push({ x, y, o: Math.min(1, (v - 0.4) * 1.7), d: Math.round(rand() * 600) });
+	}
+}
+---
+
+<svg
+	class="pixel-cover"
+	viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`}
+	preserveAspectRatio="xMidYMid slice"
+	style={`--h: ${hue}`}
+	aria-hidden="true"
+>
+	{
+		cells.map((c) => (
+			<rect x={c.x * 10 + 1} y={c.y * 10 + 1} width="8" height="8" style={`--o: ${c.o.toFixed(2)}; --d: ${c.d}ms`} />
+		))
+	}
+</svg>
+
+<style>
+	.pixel-cover {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 24 / 9;
+		background: var(--bg-deep);
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	rect {
+		fill: hsl(var(--h) 65% 62%);
+		opacity: calc(var(--o) * 0.75);
+		transition: opacity 0.4s ease-out;
+		transition-delay: var(--d);
+	}
+
+	:global(.card:hover) rect {
+		opacity: var(--o);
+	}
+
+	:global([data-theme='clair']) rect {
+		fill: hsl(var(--h) 55% 45%);
+	}
+</style>

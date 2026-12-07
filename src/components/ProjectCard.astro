@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PixelCover from './PixelCover.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	project: CollectionEntry<'projets'>;
+}
+
+const { project } = Astro.props;
+const { title, description, tags, link, repo, hue } = project.data;
+const href = link ?? repo;
+const external = href?.startsWith('http');
+const Tag = href ? 'a' : 'article';
+---
+
+<Tag
+	class="card project-card"
+	href={href}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener' : undefined}
+>
+	<PixelCover seed={project.id} hue={hue} />
+	<div class="body">
+		<h3>
+			{title}
+			{href && <Icon name={external ? 'external' : 'arrow'} size={15} class="go" />}
+		</h3>
+		<p class="desc">{description}</p>
+		<ul class="chips">
+			{tags.map((t) => <li class="chip">{t}</li>)}
+		</ul>
+	</div>
+</Tag>
+
+<style>
+	.project-card {
+		padding: 0;
+		gap: 0;
+		overflow: hidden;
+		height: 100%;
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		flex: 1;
+		padding: 1.1rem 1.25rem 1.25rem;
+	}
+
+	h3 {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 1.05rem;
+		color: var(--text);
+	}
+
+	.project-card :global(.go) {
+		flex-shrink: 0;
+		color: var(--text-muted);
+		transition: color var(--fast) ease-out, transform 0.3s var(--ease-snap);
+	}
+
+	.project-card:hover :global(.go) {
+		color: var(--brand);
+		transform: translate(2px, -2px);
+	}
+
+	.desc {
+		flex: 1;
+		font-size: 14px;
+		color: var(--text-secondary);
+	}
+</style>

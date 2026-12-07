@@ -1,0 +1,497 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PixelField from '../components/PixelField.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostList from '../components/PostList.astro';
+import Icon from '../components/Icon.astro';
+import { BIO, SITE, STACK } from '../config';
+import { outils, sites, projets as idees, totalOutils, totalSites } from '../data/ressources';
+import { blockSize, narrowLines } from '../scripts/pixel-font';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const projects = (await getCollection('projets')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const latest = posts[0];
+
+// Proportions de la zone où le nom est dessiné en pixels.
+const wide = blockSize([SITE.name]);
+const narrow = blockSize(narrowLines(SITE.name));
+
+const categories = [
+	...outils.map((c) => ({ id: c.id, n: c.items.length, group: 'outils' })),
+	...sites.map((c) => ({ id: c.id, n: c.items.length, group: 'sites' })),
+];
+---
+
+<Base>
+	<!-- Héros : nom en pixels sur un champ d'ondes -->
+	<section class="hero">
+		<PixelField />
+		<div class="hero-inner container">
+			<div class="spacer"></div>
+			{
+				latest && (
+					<a href={`/blog/${latest.id}/`} class="notice" data-pf-quiet data-stagger-in style="--stagger: 0">
+						<span class="notice-tag">nouveau</span>
+						<span class="notice-text">{latest.data.title}</span>
+						<Icon name="arrow" size={14} />
+					</a>
+				)
+			}
+			<div
+				class="pf-name"
+				data-pf-name={SITE.name}
+				style={`--wide: ${wide.cols} / ${wide.rows}; --narrow: ${narrow.cols} / ${narrow.rows}`}
+				aria-hidden="true"
+			>
+			</div>
+			<div class="hero-text" data-pf-quiet>
+				<h1 data-stagger-in style="--stagger: 1">
+					<span class="sr-only">{SITE.name} : </span>Projets, blogue et ressources
+				</h1>
+				<p data-stagger-in style="--stagger: 2">
+					Je publie ici mes projets, des billets et un guide d'outils et d'idées de projets pour les étudiants en sciences de
+					la nature.
+				</p>
+				<div class="ctas" data-stagger-in style="--stagger: 3">
+					<a href="/ressources/" class="btn btn-primary">
+						<Icon name="book" size={16} />
+						Voir les ressources
+					</a>
+					<a href="/projets/" class="btn">
+						Mes projets
+						<Icon name="arrow" size={16} />
+					</a>
+				</div>
+			</div>
+			<div class="spacer"></div>
+		</div>
+	</section>
+
+	<!-- À propos -->
+	<section class="section container about">
+		<div class="about-text">
+			<p class="path"><span class="prompt">~</span>/a-propos/</p>
+			<h2 data-typed>À propos</h2>
+			{BIO.map((p) => <p class="reveal">{p}</p>)}
+			<a href="/a-propos/" class="link-arrow reveal">En savoir plus <Icon name="arrow" /></a>
+		</div>
+
+		<figure class="term reveal" aria-label="Terminal">
+			<div class="term-bar">
+				<span></span><span></span><span></span>
+				<p>alex@site: ~</p>
+			</div>
+			<div class="term-body" data-stagger>
+				<p><span class="ps">$</span> whoami</p>
+				<p class="out">{SITE.name}</p>
+				<p><span class="ps">$</span> ls ~/projets</p>
+				<p class="out cols">{projects.map((p) => <span>{p.id}/</span>)}</p>
+				<p><span class="ps">$</span> cat outils.txt</p>
+				<p class="out">{STACK.join(' · ')}</p>
+				<p><span class="ps">$</span> <span class="cursor"></span></p>
+			</div>
+		</figure>
+	</section>
+
+	<!-- Ressources -->
+	<section class="band">
+		<div class="section container">
+			<div class="section-head">
+				<div>
+					<p class="path"><span class="prompt">~</span>/ressources/</p>
+					<h2 data-typed>L'IA comme partenaire de projet</h2>
+				</div>
+				<p>
+					Un guide pour les étudiants en Sciences de la nature : {totalOutils} outils, {totalSites} sites et {idees.length} idées
+					de projets à réaliser avec un agent de programmation.
+				</p>
+			</div>
+
+			<div class="dir reveal">
+				{
+					['outils', 'sites'].map((group) => (
+						<div class="dir-col">
+							<a class="dir-root" href={`/ressources/#${group}`}>
+								{group}/
+							</a>
+							<ul>
+								{categories
+									.filter((c) => c.group === group)
+									.map((c) => (
+										<li>
+											<a href={`/ressources/#${c.id}`}>
+												<span>{c.id}/</span>
+												<span class="n">{c.n}</span>
+											</a>
+										</li>
+									))}
+							</ul>
+						</div>
+					))
+				}
+				<div class="dir-col">
+					<a class="dir-root" href="/ressources/#projets">projets/</a>
+					<ul>
+						{
+							idees.slice(0, 6).map((p) => (
+								<li>
+									<a href="/ressources/#idees">
+										<span>{p.titre}</span>
+									</a>
+								</li>
+							))
+						}
+						<li>
+							<a href="/ressources/#idees" class="more">
+								<span>+ {idees.length - 6} autres</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+
+			<a href="/ressources/" class="btn btn-primary reveal">
+				Ouvrir le guide
+				<Icon name="arrow" size={16} />
+			</a>
+		</div>
+	</section>
+
+	<!-- Projets -->
+	<section class="section container">
+		<div class="section-head">
+			<div>
+				<p class="path"><span class="prompt">~</span>/projets/</p>
+				<h2 data-typed>Projets récents</h2>
+			</div>
+			<a href="/projets/" class="link-arrow">Tous les projets <Icon name="arrow" /></a>
+		</div>
+		<div class="grid" style="--min: 290px" data-stagger>
+			{featured.map((project) => <ProjectCard project={project} />)}
+		</div>
+	</section>
+
+	<!-- Blog -->
+	{
+		posts.length > 0 && (
+			<section class="section container blog">
+				<div class="section-head">
+					<div>
+						<p class="path">
+							<span class="prompt">~</span>/blog/
+						</p>
+						<h2 data-typed>Derniers billets</h2>
+					</div>
+					<a href="/blog/" class="link-arrow">
+						Tous les billets <Icon name="arrow" />
+					</a>
+				</div>
+				<PostList posts={posts.slice(0, 3)} />
+			</section>
+		)
+	}
+</Base>
+
+<style>
+	/* ----- Héros ----- */
+	.hero {
+		position: relative;
+		margin-top: calc(-1 * var(--nav-h));
+		min-height: max(36rem, 100svh);
+		background: var(--bg-deep);
+		border-bottom: 1px solid var(--border-subtle);
+		overflow: hidden;
+	}
+
+	.hero-inner {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-height: inherit;
+		padding-top: var(--nav-h);
+		padding-bottom: 2rem;
+		text-align: center;
+		pointer-events: none;
+	}
+
+	.hero-inner > * {
+		pointer-events: auto;
+	}
+
+	.spacer {
+		flex: 1;
+		pointer-events: none;
+	}
+
+	.notice {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		max-width: 100%;
+		margin-bottom: clamp(2rem, 6vh, 3.5rem);
+		padding: 0.35rem 0.8rem 0.35rem 0.35rem;
+		border: 1px solid var(--brand-line);
+		background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--brand);
+		transition: background-color var(--fast) ease-out, color var(--fast) ease-out, border-color var(--fast) ease-out;
+	}
+
+	.notice:hover {
+		border-color: var(--brand);
+		background: var(--brand);
+		color: var(--brand-ink);
+	}
+
+	.notice-tag {
+		padding: 0 0.4rem;
+		background: var(--brand);
+		color: var(--brand-ink);
+	}
+
+	.notice:hover .notice-tag {
+		background: var(--brand-ink);
+		color: var(--brand);
+	}
+
+	.notice-text {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pf-name {
+		width: min(88%, 56rem);
+		aspect-ratio: var(--wide);
+		pointer-events: none;
+	}
+
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		max-width: 40rem;
+		margin-top: clamp(2rem, 6vh, 3.5rem);
+	}
+
+	.hero h1 {
+		font-family: var(--font-mono);
+		font-size: clamp(1.4rem, 3vw, 1.875rem);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+	}
+
+	.hero p {
+		margin-top: 1rem;
+		max-width: 34rem;
+		color: var(--text-secondary);
+	}
+
+	.ctas {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+
+	@media (max-width: 700px) {
+		.pf-name {
+			width: min(82%, 22rem);
+			aspect-ratio: var(--narrow);
+		}
+
+		.ctas {
+			flex-direction: column;
+			width: 100%;
+			max-width: 18rem;
+		}
+	}
+
+	/* ----- À propos ----- */
+	.about {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		gap: clamp(2rem, 6vw, 5rem);
+		align-items: center;
+	}
+
+	.about-text h2 {
+		font-size: clamp(1.5rem, 3vw, 1.75rem);
+		margin-bottom: 1.25rem;
+	}
+
+	.about-text p:not(.path) {
+		max-width: 35.5rem;
+		color: var(--text-secondary);
+	}
+
+	.about-text p + p {
+		margin-top: 1rem;
+	}
+
+	.about-text .link-arrow {
+		margin-top: 1.5rem;
+	}
+
+	.term {
+		margin: 0;
+		border: 1px solid var(--border-subtle);
+		background: var(--bg-deep);
+		font-family: var(--font-mono);
+		font-size: 13px;
+		transition: border-color var(--fast) ease-out;
+	}
+
+	.term:hover {
+		border-color: var(--border-strong);
+	}
+
+	.term-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0.55rem 0.8rem;
+		border-bottom: 1px solid var(--border-subtle);
+		background: var(--surface);
+	}
+
+	.term-bar span {
+		width: 9px;
+		height: 9px;
+		background: var(--border-strong);
+	}
+
+	.term-bar span:first-child {
+		background: var(--brand);
+	}
+
+	.term-bar p {
+		margin-left: auto;
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.term-body {
+		display: grid;
+		gap: 0.2rem;
+		padding: 1rem 1.1rem 1.2rem;
+		color: var(--text);
+	}
+
+	.ps {
+		color: var(--brand);
+	}
+
+	.out {
+		margin-bottom: 0.5rem;
+		color: var(--text-secondary);
+	}
+
+	.out.cols {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.25rem;
+		color: var(--accent-2);
+	}
+
+	.cursor {
+		display: inline-block;
+		width: 0.6em;
+		height: 1.05em;
+		vertical-align: -0.2em;
+		background: var(--brand);
+		animation: caret-blink 1.06s step-end infinite;
+	}
+
+	@media (max-width: 860px) {
+		.about {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* ----- Répertoire des ressources ----- */
+	.dir {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin-bottom: 2rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--bg);
+		font-family: var(--font-mono);
+		font-size: 13px;
+	}
+
+	.dir-col {
+		padding: 1.1rem 1.25rem 1.25rem;
+	}
+
+	.dir-col + .dir-col {
+		border-left: 1px solid var(--border-subtle);
+	}
+
+	.dir-root {
+		display: inline-block;
+		margin-bottom: 0.6rem;
+		font-weight: 600;
+		color: var(--brand);
+	}
+
+	.dir-root:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.dir ul {
+		list-style: none;
+		border-left: 1px solid var(--border-subtle);
+	}
+
+	.dir li a {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.2rem 0 0.2rem 0.85rem;
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out, background-color var(--fast) ease-out;
+	}
+
+	.dir li a span:first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.dir li a:hover {
+		color: var(--text);
+		background: var(--surface);
+	}
+
+	.dir .n {
+		color: var(--text-muted);
+	}
+
+	.dir .more {
+		color: var(--text-muted);
+	}
+
+	@media (max-width: 860px) {
+		.dir {
+			grid-template-columns: 1fr;
+		}
+
+		.dir-col + .dir-col {
+			border-left: 0;
+			border-top: 1px solid var(--border-subtle);
+		}
+	}
+
+	.blog {
+		padding-top: 0;
+	}
+</style>
