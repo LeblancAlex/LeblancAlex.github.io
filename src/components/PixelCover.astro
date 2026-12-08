@@ -3,11 +3,14 @@
 interface Props {
 	seed: string;
 	hue: number;
+	/** Taille de la grille, en pixels. */
+	cols?: number;
+	rows?: number;
 }
 
-const { seed, hue } = Astro.props;
-const COLS = 24;
-const ROWS = 9;
+const { seed, hue, cols = 24, rows = 9 } = Astro.props;
+const COLS = cols;
+const ROWS = rows;
 
 // Générateur pseudo-aléatoire déterministe à partir du titre.
 let h = 2166136261;
@@ -36,7 +39,7 @@ for (let y = 0; y < ROWS; y++) {
 	class="pixel-cover"
 	viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`}
 	preserveAspectRatio="xMidYMid slice"
-	style={`--h: ${hue}`}
+	style={`--h: ${hue}; aspect-ratio: ${COLS} / ${ROWS}`}
 	aria-hidden="true"
 >
 	{
@@ -50,7 +53,6 @@ for (let y = 0; y < ROWS; y++) {
 	.pixel-cover {
 		width: 100%;
 		height: auto;
-		aspect-ratio: 24 / 9;
 		background: var(--bg-deep);
 		border-bottom: 1px solid var(--border-subtle);
 	}

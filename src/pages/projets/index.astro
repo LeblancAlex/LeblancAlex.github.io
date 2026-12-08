@@ -3,15 +3,17 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 
-const projects = (await getCollection('projets')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const projects = (await getCollection('projets', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 ---
 
-<Base title="Projets" description="Les projets d'Alex Leblanc : guides, modèles Typst, thèmes Omarchy et plus.">
+<Base title="Projets" description="Les projets d'Alexandre Leblanc.">
 	<header class="page-header container">
 		<p class="path" data-stagger-in style="--stagger: 0"><span class="prompt">~</span>/projets/</p>
 		<h1 data-stagger-in style="--stagger: 1">Projets</h1>
 		<p class="lead" data-stagger-in style="--stagger: 2">
-			Des guides, des modèles et des thèmes. Le code de la plupart des projets est sur GitHub.
+			Le code de la plupart de mes projets est sur GitHub.
 		</p>
 	</header>
 

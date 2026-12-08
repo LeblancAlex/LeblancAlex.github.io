@@ -2,17 +2,18 @@
 // Modifiez ce fichier pour changer le nom, la bio et les liens.
 
 export const SITE = {
-	name: 'Alex Leblanc',
+	name: 'Alexandre Leblanc',
 	initials: 'AL',
-	description:
-		'Projets, blogue et ressources pour les étudiants en sciences de la nature.',
+	// Description pour les moteurs de recherche et les aperçus de liens.
+	description: 'Projets, blogue et ressources pour les étudiants en Sciences de la nature.',
+	// Phrase courte affichée dans le pied de page.
+	tagline: 'Site web personnel.',
 	lang: 'fr-CA',
 };
 
-// À compléter : quelques phrases sur vous (formation, travail, intérêts).
+// Quelques phrases sur vous, affichées sur l'accueil et la page À propos.
 export const BIO = [
-	"Je m'appelle Alex Leblanc.",
-	'Sur ce site, je publie mes projets, des billets de blogue et un guide de ressources pour les étudiants en sciences de la nature.',
+	"Je m'appelle Alexandre Leblanc. J'ai une maîtrise en physique et j'enseigne au cégep.",
 ];
 
 // Outils affichés sur la page À propos.
@@ -28,6 +29,6 @@ export const NAV = [
 	{ href: '/', label: 'Accueil' },
 	{ href: '/a-propos/', label: 'À propos' },
 	{ href: '/projets/', label: 'Projets' },
-	{ href: '/blog/', label: 'Blog' },
+	{ href: '/blog/', label: 'Blogue' },
 	{ href: '/ressources/', label: 'Ressources' },
 ];

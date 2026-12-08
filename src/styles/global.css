@@ -1,11 +1,11 @@
 /* ==========================================================================
    Jetons de design. Esthétique « terminal » : coins carrés, filets fins,
-   Geist + JetBrains Mono, palettes par thème.
+   IBM Plex Sans + IBM Plex Mono, palettes par thème.
    ========================================================================== */
 
 :root {
-	--font-sans: var(--font-geist, system-ui, sans-serif);
-	--font-mono: var(--font-jetbrains, ui-monospace, monospace);
+	--font-sans: var(--font-plex-sans, system-ui, sans-serif);
+	--font-mono: var(--font-plex-mono, ui-monospace, monospace);
 
 	--ease-out: cubic-bezier(0.21, 0.47, 0.32, 0.98);
 	--ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
@@ -19,6 +19,24 @@
 /* ----- Thèmes ----- */
 
 :root,
+[data-theme='clair'] {
+	color-scheme: light;
+	--bg-deep: #eeece5;
+	--bg: #f8f7f2;
+	--surface: #ffffff;
+	--surface-2: #efede6;
+	--border-subtle: #e2dfd5;
+	--border-strong: #bcb7a9;
+	--text: #18181c;
+	--text-secondary: #383840;
+	--text-muted: #5b5b64;
+	--brand: #2f7a4b;
+	--brand-ink: #ffffff;
+	--accent-2: #3b6bd6;
+	--warn: #9a5a00;
+	--selection: #d9d4c4;
+}
+
 [data-theme='tokyo-night'] {
 	color-scheme: dark;
 	--bg-deep: #13141c;
@@ -37,7 +55,7 @@
 	--selection: #292e42;
 }
 
-/* Thème Omarchy « Dolomites » (Alex Leblanc) */
+/* Thème Omarchy « Dolomites » (Alexandre Leblanc) */
 [data-theme='dolomites'] {
 	color-scheme: dark;
 	--bg-deep: #0a0e12;
@@ -56,7 +74,7 @@
 	--selection: #2e3a4a;
 }
 
-/* Thème Omarchy « Helios » (Alex Leblanc) */
+/* Thème Omarchy « Helios » (Alexandre Leblanc) */
 [data-theme='helios'] {
 	color-scheme: dark;
 	--bg-deep: #000000;
@@ -73,24 +91,6 @@
 	--accent-2: #f4c430;
 	--warn: #ff8f5a;
 	--selection: #4a3818;
-}
-
-[data-theme='clair'] {
-	color-scheme: light;
-	--bg-deep: #eeece5;
-	--bg: #f8f7f2;
-	--surface: #ffffff;
-	--surface-2: #efede6;
-	--border-subtle: #e2dfd5;
-	--border-strong: #bcb7a9;
-	--text: #18181c;
-	--text-secondary: #383840;
-	--text-muted: #5b5b64;
-	--brand: #2f7a4b;
-	--brand-ink: #ffffff;
-	--accent-2: #3b6bd6;
-	--warn: #9a5a00;
-	--selection: #d9d4c4;
 }
 
 :root {

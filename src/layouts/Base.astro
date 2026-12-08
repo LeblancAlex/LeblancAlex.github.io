@@ -42,16 +42,15 @@ const mainTransition = { forwards: pageAnimation, backwards: pageAnimation };
 		<meta property="og:url" content={canonical} />
 		<meta property="og:locale" content="fr_CA" />
 
-		<Font cssVariable="--font-geist" preload />
-		<Font cssVariable="--font-jetbrains" preload />
+		<Font cssVariable="--font-plex-sans" preload />
+		<Font cssVariable="--font-plex-mono" preload />
 
 		<!-- Thème et classe .js appliqués avant l'affichage, et conservés entre les pages. -->
 		<script is:inline define:vars={{ themeIds }}>
 			(() => {
 				const pick = () => {
 					const stored = localStorage.getItem('theme');
-					if (stored && themeIds.includes(stored)) return stored;
-					return matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : themeIds[0];
+					return themeIds.includes(stored) ? stored : themeIds[0];
 				};
 				const setup = (doc) => {
 					doc.documentElement.dataset.theme = pick();

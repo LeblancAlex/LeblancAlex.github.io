@@ -6,13 +6,15 @@ import ProjectCard from '../components/ProjectCard.astro';
 import PostList from '../components/PostList.astro';
 import Icon from '../components/Icon.astro';
 import { BIO, SITE, STACK } from '../config';
-import { outils, sites, projets as idees, totalOutils, totalSites } from '../data/ressources';
+import { getCatalogue, getIdees } from '../data/catalogue';
 import { blockSize, narrowLines } from '../scripts/pixel-font';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const projects = (await getCollection('projets')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const projects = (await getCollection('projets', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 const featured = projects.filter((p) => p.data.featured).slice(0, 3);
 const latest = posts[0];
 
@@ -20,10 +22,12 @@ const latest = posts[0];
 const wide = blockSize([SITE.name]);
 const narrow = blockSize(narrowLines(SITE.name));
 
-const categories = [
-	...outils.map((c) => ({ id: c.id, n: c.items.length, group: 'outils' })),
-	...sites.map((c) => ({ id: c.id, n: c.items.length, group: 'sites' })),
-];
+// Résumé du guide de ressources.
+const { groupes, total } = await getCatalogue();
+const idees = await getIdees();
+const categories = groupes
+	.filter((g) => g.section !== 'culture' && g.items.length)
+	.map((g) => ({ id: g.id, n: g.items.length, group: g.section }));
 ---
 
 <Base>
@@ -31,7 +35,7 @@ const categories = [
 	<section class="hero">
 		<PixelField />
 		<div class="hero-inner container">
-			<div class="spacer"></div>
+			<div class="spacer spacer-top"></div>
 			{
 				latest && (
 					<a href={`/blog/${latest.id}/`} class="notice" data-pf-quiet data-stagger-in style="--stagger: 0">
@@ -53,8 +57,7 @@ const categories = [
 					<span class="sr-only">{SITE.name} : </span>Projets, blogue et ressources
 				</h1>
 				<p data-stagger-in style="--stagger: 2">
-					Je publie ici mes projets, des billets et un guide d'outils et d'idées de projets pour les étudiants en sciences de
-					la nature.
+					Je publie ici mes projets, des billets de blogue et un guide pour les étudiants en Sciences de la nature.
 				</p>
 				<div class="ctas" data-stagger-in style="--stagger: 3">
 					<a href="/ressources/" class="btn btn-primary">
@@ -106,8 +109,9 @@ const categories = [
 					<h2 data-typed>L'IA comme partenaire de projet</h2>
 				</div>
 				<p>
-					Un guide pour les étudiants en Sciences de la nature : {totalOutils} outils, {totalSites} sites et {idees.length} idées
-					de projets à réaliser avec un agent de programmation.
+					Le guide compte {total('outils')} outils, {total('sites')} sites, {idees.length} idées de projets à réaliser avec un
+					agent de programmation et une liste de livres, de films et de séries. Il s'adresse aux étudiants en Sciences de
+					la nature.
 				</p>
 			</div>
 
@@ -137,10 +141,10 @@ const categories = [
 					<a class="dir-root" href="/ressources/#projets">projets/</a>
 					<ul>
 						{
-							idees.slice(0, 6).map((p) => (
+							idees.slice(0, 6).map((idee) => (
 								<li>
-									<a href="/ressources/#idees">
-										<span>{p.titre}</span>
+									<a href={idee.href}>
+										<span>{idee.entry.data.titre}</span>
 									</a>
 								</li>
 							))
@@ -228,6 +232,11 @@ const categories = [
 		pointer-events: none;
 	}
 
+	/* Moins d'espace en haut : le bloc nom + texte est placé au-dessus du centre. */
+	.spacer-top {
+		flex: 0.45;
+	}
+
 	.notice {
 		display: inline-flex;
 		align-items: center;
@@ -277,7 +286,7 @@ const categories = [
 		flex-direction: column;
 		align-items: center;
 		max-width: 40rem;
-		margin-top: clamp(2rem, 6vh, 3.5rem);
+		margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
 	}
 
 	.hero h1 {

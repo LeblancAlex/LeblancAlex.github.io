@@ -1,0 +1,431 @@
+---
+// Fiche d'une idée de projet.
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Logo from '../../../components/Logo.astro';
+import PixelCover from '../../../components/PixelCover.astro';
+import { labelDifficulte, pad } from '../../../data/ressources';
+import { getIdees, getRessources, type Idee, type Ressource } from '../../../data/catalogue';
+
+export async function getStaticPaths() {
+	const idees = await getIdees();
+	const ressources = await getRessources();
+	return idees.map((idee, i) => ({
+		params: { slug: idee.slug },
+		props: {
+			idee,
+			outils: idee.entry.data.ressources
+				.map((ref) => ressources.find((r) => r.id === ref.id))
+				.filter((r): r is Ressource => Boolean(r)),
+			precedent: idees[i - 1],
+			suivant: idees[i + 1],
+		},
+	}));
+}
+
+interface Props {
+	idee: Idee;
+	outils: Ressource[];
+	precedent?: Idee;
+	suivant?: Idee;
+}
+
+const { idee, outils, precedent, suivant } = Astro.props;
+const p = idee.entry.data;
+const { Content } = await render(idee.entry);
+const bars = [1, 2, 3, 4];
+const teinte = [95, 45, 25, 5][p.difficulte - 1];
+---
+
+<Base title={p.titre} description={p.resume}>
+	<article class="idee container">
+		<header class="page-header head">
+			<p class="path" data-stagger-in style="--stagger: 0">
+				<span class="prompt">~</span>/<a href="/ressources/">ressources</a>/<a href="/ressources/#projets">projets</a
+				>/<span class="here">{idee.slug}</span>/
+			</p>
+
+			<div class="top" data-stagger-in style="--stagger: 1">
+				<span class="num">Projet {pad(idee.numero)}</span>
+				<span class="diff">
+					<span class="bars" aria-hidden="true">
+						{bars.map((n) => <i class:list={{ on: n <= p.difficulte }} />)}
+					</span>
+					<span class="sr-only">Difficulté : </span>
+					{labelDifficulte(p.difficulte)}
+				</span>
+			</div>
+			<h1 data-stagger-in style="--stagger: 1">{p.titre}</h1>
+			<p class="lead" data-stagger-in style="--stagger: 2">{p.resume}</p>
+			<ul class="chips" data-stagger-in style="--stagger: 3">
+				{p.domaines.map((d) => <li class="chip">{d}</li>)}
+			</ul>
+		</header>
+
+		<div class="banner" data-stagger-in style="--stagger: 3">
+			<PixelCover seed={p.titre} hue={teinte} cols={64} rows={10} />
+		</div>
+
+		<div class="body">
+			<div class="main">
+				{
+					p.securite && (
+						<div class="warn-box" role="note">
+							<p class="warn-title">
+								<Icon name="warning" size={15} /> Sécurité
+							</p>
+							<p>{p.securite}</p>
+						</div>
+					)
+				}
+
+				<dl class="details">
+					<div>
+						<dt>Matériel principal</dt>
+						<dd>{p.materiel}</dd>
+					</div>
+					{
+						p.logiciel && (
+							<div>
+								<dt>Logiciel</dt>
+								<dd>{p.logiciel}</dd>
+							</div>
+						)
+					}
+					<div>
+						<dt>Défi</dt>
+						<dd>{p.defi}</dd>
+					</div>
+					{
+						p.competition && (
+							<div>
+								<dt>Idée de compétition</dt>
+								<dd>{p.competition}</dd>
+							</div>
+						)
+					}
+				</dl>
+
+				<div class="prose">
+					<Content />
+				</div>
+			</div>
+
+			{
+				outils.length > 0 && (
+					<aside class="side">
+						<p class="label">Outils et sites utiles</p>
+						<ul class="tools">
+							{outils.map((r) => (
+								<li>
+									<a href={r.href}>
+										<Logo logo={r.logo} nom={r.nom} size={30} teinte={r.cat.teinte} />
+										<span class="tool-text">
+											<span class="tool-name">{r.nom}</span>
+											<span class="tool-cat">{r.cat.titre}</span>
+										</span>
+										<Icon name="arrow" size={14} class="go" />
+									</a>
+								</li>
+							))}
+						</ul>
+					</aside>
+				)
+			}
+		</div>
+
+		<nav class="pager" aria-label="Autres idées de projets">
+			{
+				precedent ? (
+					<a href={precedent.href} class="prev">
+						<span class="label">
+							<Icon name="arrow" size={13} class="flip" /> Projet {pad(precedent.numero)}
+						</span>
+						<span class="t">{precedent.entry.data.titre}</span>
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				suivant && (
+					<a href={suivant.href} class="next">
+						<span class="label">
+							Projet {pad(suivant.numero)} <Icon name="arrow" size={13} />
+						</span>
+						<span class="t">{suivant.entry.data.titre}</span>
+					</a>
+				)
+			}
+		</nav>
+	</article>
+</Base>
+
+<style>
+	.idee {
+		padding-bottom: 6rem;
+	}
+
+	.path a {
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out;
+	}
+
+	.path a:hover {
+		color: var(--brand);
+	}
+
+	.path .here {
+		color: var(--text);
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		margin-bottom: 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+	}
+
+	.num {
+		color: var(--brand);
+	}
+
+	.diff {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--text-muted);
+	}
+
+	.bars {
+		display: inline-flex;
+		align-items: flex-end;
+		gap: 2px;
+		height: 11px;
+	}
+
+	.bars i {
+		width: 3px;
+		background: var(--border-strong);
+	}
+
+	.bars i:nth-child(1) {
+		height: 40%;
+	}
+	.bars i:nth-child(2) {
+		height: 60%;
+	}
+	.bars i:nth-child(3) {
+		height: 80%;
+	}
+	.bars i:nth-child(4) {
+		height: 100%;
+	}
+
+	.bars i.on {
+		background: var(--brand);
+	}
+
+	.head .chips {
+		margin-top: 1.25rem;
+	}
+
+	.banner {
+		border: 1px solid var(--border-subtle);
+		margin-bottom: 2.5rem;
+	}
+
+	.banner :global(.pixel-cover) {
+		display: block;
+		border-bottom: 0;
+	}
+
+	.body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 17rem;
+		gap: 3rem;
+	}
+
+	.main {
+		display: grid;
+		gap: 2rem;
+		align-content: start;
+	}
+
+	.main:only-child {
+		grid-column: 1 / -1;
+	}
+
+	.warn-box {
+		max-width: 42rem;
+		padding: 0.9rem 1.1rem;
+		border: 1px solid var(--warn-line);
+		background: var(--warn-soft);
+		font-size: 15px;
+		color: var(--text-secondary);
+	}
+
+	.warn-title {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-bottom: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--warn);
+	}
+
+	.details {
+		max-width: 42rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface);
+	}
+
+	.details div {
+		padding: 0.9rem 1.1rem;
+	}
+
+	.details div + div {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	dt {
+		margin-bottom: 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	dd {
+		margin: 0;
+		line-height: 1.6;
+		color: var(--text-secondary);
+	}
+
+	.prose :global(h2) {
+		margin-top: 2em;
+		font-size: 1.15rem;
+		font-family: var(--font-mono);
+		font-weight: 600;
+	}
+
+	.prose :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	.side {
+		display: grid;
+		align-content: start;
+		gap: 0.6rem;
+	}
+
+	.tools {
+		list-style: none;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface);
+	}
+
+	.tools li + li {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.tools a {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.6rem 0.8rem;
+		transition: background-color var(--fast) ease-out;
+	}
+
+	.tools a:hover {
+		background: var(--surface-2);
+	}
+
+	.tool-text {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.tool-name {
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.tool-cat {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.tools :global(.go) {
+		color: var(--text-muted);
+		opacity: 0;
+		transform: translateX(-4px);
+		transition: opacity var(--fast) ease-out, transform 0.3s var(--ease-snap);
+	}
+
+	.tools a:hover :global(.go) {
+		opacity: 1;
+		transform: none;
+		color: var(--brand);
+	}
+
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 4rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.pager a {
+		display: grid;
+		gap: 0.3rem;
+		padding: 0.5rem 0;
+	}
+
+	.pager .next {
+		justify-items: end;
+		text-align: right;
+	}
+
+	.pager .label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.pager :global(.flip) {
+		transform: scaleX(-1);
+	}
+
+	.pager .t {
+		font-weight: 600;
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out;
+	}
+
+	.pager a:hover .t {
+		color: var(--brand);
+	}
+
+	@media (max-width: 860px) {
+		.body {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2.5rem;
+		}
+	}
+</style>

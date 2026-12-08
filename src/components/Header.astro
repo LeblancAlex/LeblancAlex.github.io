@@ -1,5 +1,6 @@
 ---
 import { LINKS, NAV, SITE } from '../config';
+import TreeMark from '../assets/tree.svg';
 import ThemePicker from './ThemePicker.astro';
 import Icon from './Icon.astro';
 
@@ -14,9 +15,7 @@ const github = LINKS.find((l) => l.icon === 'github');
 <header class="site-header">
 	<div class="container bar">
 		<a href="/" class="logo" aria-label={`${SITE.name}, accueil`}>
-			<span class="logo-mark" aria-hidden="true">
-				{Array.from({ length: 9 }).map((_, i) => <i style={`--d: ${i}`} />)}
-			</span>
+			<TreeMark class="logo-mark" width={32} height={32} aria-hidden="true" focusable="false" />
 			<span class="logo-name">{SITE.name.toLowerCase().replace(/\s+/g, '')}</span>
 		</a>
 
@@ -97,36 +96,19 @@ const github = LINKS.find((l) => l.icon === 'github');
 		color: var(--text);
 	}
 
-	/* Petit logo en grille 3×3 qui s'anime au survol */
 	.logo-mark {
-		display: grid;
-		grid-template-columns: repeat(3, 6px);
-		gap: 2px;
+		flex: none;
+		shape-rendering: crispEdges;
+		color: var(--warn);
+		transition: color var(--fast) ease-out;
 	}
 
-	.logo-mark i {
-		width: 6px;
-		height: 6px;
-		background: var(--brand);
-		transition: opacity 0.25s, transform 0.35s var(--ease-snap);
-		transition-delay: calc(var(--d) * 30ms);
+	.logo-mark :global(.favicon-background) {
+		display: none;
 	}
 
-	.logo-mark i:nth-child(2),
-	.logo-mark i:nth-child(4),
-	.logo-mark i:nth-child(6),
-	.logo-mark i:nth-child(8) {
-		opacity: 0.35;
-	}
-
-	.logo:hover .logo-mark i {
-		opacity: 1;
-		transform: scale(0.7);
-	}
-
-	.logo:hover .logo-mark i:nth-child(odd) {
-		transform: scale(1);
-		opacity: 0.35;
+	.logo:is(:hover, :focus-visible) .logo-mark {
+		color: color-mix(in srgb, var(--warn) 65%, var(--text));
 	}
 
 	.nav-desktop {

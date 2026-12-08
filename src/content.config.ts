@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -26,9 +26,50 @@ const projets = defineCollection({
 		// Dépôt GitHub, s'il y en a un.
 		repo: z.url().optional(),
 		featured: z.boolean().default(false),
+		draft: z.boolean().default(false),
 		// Teinte (0 à 360) de l'image générée de la carte.
 		hue: z.number().min(0).max(360).default(25),
 	}),
 });
 
-export const collections = { blog, projets };
+// Fiches de la page Ressources : un fichier par outil, site, livre, film ou série.
+// Le dossier donne la section (outils, sites, culture), le nom du fichier donne l'adresse de la fiche.
+const ressources = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/ressources' }),
+	schema: z.object({
+		nom: z.string(),
+		// Identifiant d'une catégorie de src/data/ressources.ts.
+		categorie: z.string(),
+		// Texte court affiché sur la carte.
+		description: z.string(),
+		url: z.url(),
+		// Texte du lien. Par défaut : le domaine de l'URL.
+		label: z.string().optional(),
+		// Nom du fichier de logo dans src/assets/logos, sans extension. Par défaut : le nom de la fiche.
+		logo: z.string().optional(),
+		ordre: z.number().default(0),
+		// Petites informations affichées à côté du texte (Prix, Plateformes, Auteur, etc.).
+		infos: z.record(z.string(), z.string()).default({}),
+	}),
+});
+
+// Idées de projets de la page Ressources.
+const idees = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/idees' }),
+	schema: z.object({
+		titre: z.string(),
+		resume: z.string(),
+		domaines: z.array(z.string()),
+		difficulte: z.number().int().min(1).max(4),
+		materiel: z.string(),
+		defi: z.string(),
+		logiciel: z.string().optional(),
+		competition: z.string().optional(),
+		securite: z.string().optional(),
+		ordre: z.number(),
+		// Fiches utiles pour ce projet, par exemple « outils/esp32 ».
+		ressources: z.array(reference('ressources')).default([]),
+	}),
+});
+
+export const collections = { blog, projets, ressources, idees };

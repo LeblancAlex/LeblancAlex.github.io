@@ -1,23 +1,24 @@
 ---
 import Icon from './Icon.astro';
-import { domaine, normaliser, type Lien } from '../data/ressources';
+import Logo from './Logo.astro';
+import { normaliser } from '../data/ressources';
+import type { Ressource } from '../data/catalogue';
 
 interface Props {
-	item: Lien;
+	r: Ressource;
 }
 
-const { item } = Astro.props;
-const label = item.label ?? domaine(item.url);
+const { r } = Astro.props;
 ---
 
-<li data-search={normaliser(`${item.nom} ${item.description} ${label}`)}>
-	<a href={item.url} target="_blank" rel="noopener" class="row">
-		<span class="name">{item.nom}</span>
-		<span class="desc">{item.description}</span>
+<li data-search={normaliser(`${r.nom} ${r.description} ${r.label} ${r.cat.titre}`)}>
+	<a href={r.href} class="row">
+		<Logo logo={r.logo} nom={r.nom} size={28} teinte={r.cat.teinte} vt={r.vt} />
+		<span class="name">{r.nom}</span>
+		<span class="desc">{r.description}</span>
 		<span class="url">
-			{label}
-			<Icon name="external" size={13} />
-			<span class="sr-only"> (nouvel onglet)</span>
+			{r.label}
+			<Icon name="arrow" size={13} />
 		</span>
 	</a>
 </li>
@@ -34,10 +35,10 @@ const label = item.label ?? domaine(item.url);
 	.row {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(10rem, 15rem) 1fr auto;
-		align-items: baseline;
-		gap: 0.25rem 1.5rem;
-		padding: 0.85rem 1.1rem;
+		grid-template-columns: auto minmax(9rem, 13rem) 1fr auto;
+		align-items: center;
+		gap: 0.25rem 1.1rem;
+		padding: 0.75rem 1.1rem;
 		transition: background-color var(--fast) ease-out;
 	}
 
@@ -75,7 +76,7 @@ const label = item.label ?? domaine(item.url);
 	.url {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.4rem;
 		font-family: var(--font-mono);
 		font-size: 12px;
 		color: var(--text-muted);
@@ -83,13 +84,31 @@ const label = item.label ?? domaine(item.url);
 		transition: color var(--fast) ease-out;
 	}
 
+	.url :global(svg) {
+		transition: transform 0.3s var(--ease-snap);
+	}
+
 	.row:hover .url {
 		color: var(--brand);
 	}
 
+	.row:hover .url :global(svg) {
+		transform: translateX(3px);
+	}
+
 	@media (max-width: 760px) {
 		.row {
-			grid-template-columns: 1fr;
+			grid-template-columns: auto 1fr;
+			align-items: start;
+		}
+
+		.row > :global(.logo) {
+			grid-row: span 3;
+		}
+
+		.desc,
+		.url {
+			grid-column: 2;
 		}
 	}
 </style>

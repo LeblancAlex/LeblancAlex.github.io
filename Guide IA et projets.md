@@ -88,15 +88,6 @@ Guide pour les étudiants en Sciences de la nature : outils, ressources et idée
 | **Affinity** | Application gratuite de Canva qui réunit retouche photo, dessin vectoriel et mise en page, comme Photoshop, Illustrator et InDesign; il faut un compte Canva gratuit. | [Affinity par Canva](https://canva.com/newsroom/news/all-new-affinity) |
 | **DaVinci Resolve** | Logiciel de montage vidéo professionnel, gratuit dans sa version de base; pour monter la vidéo de présentation d'un projet ou d'un portfolio. | [blackmagicdesign.com](https://www.blackmagicdesign.com/products/davinciresolve) |
 
-### Bonnes pratiques avec un agent
-
-1. **Planifiez avant de coder** : demandez d'abord un plan à l'agent et discutez-en.
-2. **Avancez par petites étapes** : un capteur à la fois, testé avant de passer au suivant.
-3. **Faites-vous expliquer le code** : vous devez pouvoir défendre chaque ligne.
-4. **Faites un commit à chaque étape qui fonctionne** : vous pourrez toujours revenir en arrière.
-5. **Tenez un journal de bord** : vos prompts importants, ce qui a marché, ce qui a échoué.
-6. **Vérifiez l'électricité vous-mêmes** : tensions, courants, branchements. L'IA peut se tromper, et une erreur de câblage peut brûler un composant.
-
 ---
 
 ## 2. Sites et ressources
@@ -116,6 +107,32 @@ Guide pour les étudiants en Sciences de la nature : outils, ressources et idée
 - **Project Euler** ([projecteuler.net](https://projecteuler.net)) : problèmes de maths de plus en plus difficiles, à résoudre en programmant.
 - **3Blue1Brown** ([3blue1brown.com](https://www.3blue1brown.com)) : vidéos de maths très visuelles sur l'algèbre linéaire, le calcul, les réseaux de neurones et plus.
 - **MIT OpenCourseWare** ([ocw.mit.edu](https://ocw.mit.edu)) : notes, vidéos et devoirs de vrais cours universitaires du MIT, gratuitement.
+
+#### Chaînes YouTube
+
+| Chaîne | Sujets |
+| --- | --- |
+| [Fireship](https://www.youtube.com/@Fireship) | Des capsules sur les langages et les outils du web, dont la série « 100 Seconds ». |
+| [Veritasium](https://www.youtube.com/@veritasium) | Des expériences en physique et en ingénierie qui mettent nos intuitions à l’épreuve. |
+| [Channel 5 with Andrew Callaghan](https://www.youtube.com/@Channel5YouTube) | Andrew Callaghan couvre la politique et la culture populaire en allant à la rencontre des personnes concernées. |
+| [Coffeezilla](https://www.youtube.com/@Coffeezilla) | Des enquêtes sur les fraudes en ligne, les cryptomonnaies et les promesses de placement. |
+| [Kurzgesagt – In a Nutshell](https://www.youtube.com/@kurzgesagt) | Des animations sur l’espace, la biologie et les grandes échelles de temps et de distance. |
+| [Huberman Lab](https://www.youtube.com/@hubermanlab) | Le balado d’Andrew Huberman sur le cerveau, le sommeil et la physiologie humaine. |
+| [Steve Mould](https://www.youtube.com/@SteveMould) | Steve Mould construit et filme des montages pour comprendre des phénomènes physiques surprenants. |
+| [Abide By Reason](https://www.youtube.com/@AbideByReason) | Dan Kosakowski retrace l’origine d’idées de maths et de physique, des séries de Fourier à l’entropie. |
+| [minutephysics](https://www.youtube.com/@minutephysics) | De courtes explications de physique en dessins, de la lumière à la relativité. |
+| [Welch Labs](https://www.youtube.com/@WelchLabs) | Des séries sur les nombres complexes et les réseaux de neurones, avec des explications visuelles. |
+| [ARTE](https://www.youtube.com/@arte) | Des documentaires et reportages en français sur l’histoire, les sciences, les arts et la géopolitique. |
+| [Ally Boothroyd \| Sarovara Yoga](https://www.youtube.com/@SarovaraYoga) | Des séances de yoga nidra et de méditation guidée en anglais, de durées variées. |
+| [Tom Scott](https://www.youtube.com/@TomScottGo) | Des visites de lieux singuliers et des explications sur l’informatique et le fonctionnement des infrastructures. |
+| [Vsauce](https://www.youtube.com/@Vsauce) | Michael Stevens part de questions du quotidien pour explorer la perception, les mathématiques et la philosophie. |
+| [The School of Life](https://www.youtube.com/@theschooloflifetv) | Des essais sur les émotions, les relations et la place de la philosophie dans la vie quotidienne. |
+| [Richard Behiel](https://www.youtube.com/@RichBehiel) | Des explications détaillées de la relativité, de la mécanique quantique et de l’électromagnétisme. |
+| [braintruffle](https://www.youtube.com/@BrainTruffle) | Des simulations pour explorer le chaos, la dynamique des foules et le mouvement des pendules. |
+| [Astrum](https://www.youtube.com/@astrumspace) | Des vidéos sur les planètes, leurs lunes et les découvertes des sondes spatiales. |
+| [PBS Space Time](https://www.youtube.com/@pbsspacetime) | Matt O’Dowd explique l’astrophysique, la relativité et la physique quantique à l’aide de schémas. |
+| [Quanta Magazine](https://www.youtube.com/@QuantaScienceChannel) | Les vidéos de la rédaction de Quanta Magazine sur la recherche en mathématiques, en physique et en biologie. |
+| [exurb1a](https://www.youtube.com/@exurb1a) | Des récits de science-fiction où l’humour côtoie les questions de philosophie. |
 
 ### Modèles 3D
 
