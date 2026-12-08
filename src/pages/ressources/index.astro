@@ -11,6 +11,8 @@ const { groupes, total } = await getCatalogue();
 const idees = await getIdees();
 const groupesDe = (section: 'outils' | 'sites' | 'culture') => groupes.filter((g) => g.section === section && g.items.length);
 const bars = [1, 2, 3, 4];
+/** Au-delà de ce nombre, la catégorie s'affiche dans une boîte qu'on fait défiler. */
+const LONG = 10;
 ---
 
 <Base title="Ressources" description={guide.intro}>
@@ -141,11 +143,13 @@ const bars = [1, 2, 3, 4];
 									{c.titre}
 									<span class="n">{c.items.length}</span>
 								</h3>
-								<ul class="rows reveal">
-									{c.items.map((r) => (
-										<ResourceRow r={r} />
-									))}
-								</ul>
+								<div class:list={['scroll-box', { 'is-long': c.items.length > LONG }]} data-scroll-box>
+									<ul class="rows reveal" data-scroller>
+										{c.items.map((r) => (
+											<ResourceRow r={r} />
+										))}
+									</ul>
+								</div>
 							</section>
 						))
 					}
@@ -242,10 +246,12 @@ const bars = [1, 2, 3, 4];
 									{c.titre}
 									<span class="n">{c.items.length}</span>
 								</h3>
-								<div class="grid" style="--min: 330px" data-stagger>
-									{c.items.map((r) => (
-										<MediaTile r={r} />
-									))}
+								<div class:list={['scroll-box', 'on-page', { 'is-long': c.items.length > LONG }]} data-scroll-box>
+									<div class="grid" style="--min: 330px" data-stagger data-scroller>
+										{c.items.map((r) => (
+											<MediaTile r={r} />
+										))}
+									</div>
 								</div>
 							</section>
 						))
@@ -481,6 +487,45 @@ const bars = [1, 2, 3, 4];
 	.rows {
 		border: 1px solid var(--border-subtle);
 		background: var(--surface);
+	}
+
+	/* ----- Catégories longues : boîte qu'on fait défiler ----- */
+	.scroll-box {
+		--fade: var(--surface);
+		position: relative;
+	}
+
+	.scroll-box.on-page {
+		--fade: var(--bg);
+	}
+
+	.scroll-box.is-long [data-scroller] {
+		max-height: min(42rem, 72vh);
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-strong) transparent;
+	}
+
+	.scroll-box.on-page.is-long [data-scroller] {
+		padding-right: 0.75rem;
+	}
+
+	/* Fondu en bas tant qu'il reste des éléments à voir. */
+	.scroll-box::after {
+		content: '';
+		position: absolute;
+		left: 1px;
+		right: 14px;
+		bottom: 1px;
+		height: 4.5rem;
+		background: linear-gradient(to bottom, transparent, var(--fade));
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.25s var(--ease-out);
+	}
+
+	.scroll-box[data-more]::after {
+		opacity: 1;
 	}
 
 	/* ----- Projets ----- */
@@ -751,7 +796,16 @@ const bars = [1, 2, 3, 4];
 		const seg = root.querySelector<HTMLElement>('.seg')!;
 		const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const narrow = matchMedia('(max-width: 960px)');
+		const scrollers = Array.from(root.querySelectorAll<HTMLElement>('.scroll-box.is-long [data-scroller]'));
 		let level = 'tous';
+
+		/** Affiche le fondu du bas tant qu'une boîte a encore du contenu à faire défiler. */
+		function updateBox(scroller: HTMLElement) {
+			const more = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 2;
+			scroller.parentElement!.toggleAttribute('data-more', more);
+		}
+		const onBoxScroll = (event: Event) => updateBox(event.currentTarget as HTMLElement);
+		const resizer = new ResizeObserver(() => scrollers.forEach(updateBox));
 
 		/** Applique la recherche et le filtre de difficulté. */
 		function apply() {
@@ -777,6 +831,10 @@ const bars = [1, 2, 3, 4];
 			parts.forEach((part) => (part.hidden = !part.querySelector('[data-cat]:not([hidden])')));
 			noResults.hidden = total > 0;
 			noResults.querySelector('.q')!.textContent = input.value.trim();
+			scrollers.forEach((scroller) => {
+				scroller.scrollTop = 0;
+				updateBox(scroller);
+			});
 			spy();
 		}
 
@@ -883,6 +941,11 @@ const bars = [1, 2, 3, 4];
 		document.addEventListener('keydown', onKey);
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll, { passive: true });
+		scrollers.forEach((scroller) => {
+			scroller.addEventListener('scroll', onBoxScroll, { passive: true });
+			resizer.observe(scroller);
+			updateBox(scroller);
+		});
 		spy();
 
 		cleanup = () => {
@@ -891,6 +954,8 @@ const bars = [1, 2, 3, 4];
 			document.removeEventListener('keydown', onKey);
 			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', onScroll);
+			scrollers.forEach((scroller) => scroller.removeEventListener('scroll', onBoxScroll));
+			resizer.disconnect();
 			cleanup = undefined;
 		};
 	}
