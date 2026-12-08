@@ -13,9 +13,9 @@ export type Categorie = {
 };
 
 export const guide = {
-	titre: "L'IA comme partenaire de projet",
+	titre: 'Mes ressources',
 	intro:
-		"Guide pour les étudiants en Sciences de la nature : des outils, des sites et des idées de projets à réaliser avec un agent de programmation dans VS Code.",
+		"Des outils, des sites, des livres, des films et des séries que j'ai découverts au fil du temps, utiles pour des projets scientifiques et dans la vie de tous les jours. La page contient aussi des idées de projets.",
 };
 
 export const sections: Record<SectionId, { titre: string; numero: string }> = {
