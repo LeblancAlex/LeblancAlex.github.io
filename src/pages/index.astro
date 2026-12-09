@@ -53,11 +53,9 @@ const categories = groupes
 			>
 			</div>
 			<div class="hero-text" data-pf-quiet>
-				<h1 data-stagger-in style="--stagger: 1">
-					<span class="sr-only">{SITE.name} : </span>Enseignant au cégep
-				</h1>
+				<h1 class="sr-only">{SITE.name}</h1>
 				<p data-stagger-in style="--stagger: 2">
-					Sur ce site, je partage tout ce qui m'intéresse, en particulier les outils et les ressources que j'utilise, pour
+					Sur ce site, je partage tout ce qui m'intéresse, en particulier les outils et les ressources que j'utilise pour
 					que d'autres puissent apprendre à s'en servir.
 				</p>
 				<a href="/ressources/" class="btn btn-primary cta" data-stagger-in style="--stagger: 3">
@@ -291,21 +289,6 @@ const categories = groupes
 	}
 
 	/* Fond adouci derrière le texte pour qu'il reste lisible sur le champ de pixels. */
-	.hero-text::before {
-		content: '';
-		position: absolute;
-		inset: -2rem -8rem -4rem;
-		z-index: -1;
-		/* Voile très léger, sans bord visible : le dégradé s'efface progressivement. */
-		background: radial-gradient(
-			closest-side,
-			color-mix(in oklab, var(--bg) 55%, transparent),
-			color-mix(in oklab, var(--bg) 25%, transparent) 60%,
-			transparent
-		);
-		pointer-events: none;
-	}
-
 	/* Halo de la couleur du fond autour des lettres, pour la lisibilité. */
 	.hero-text h1,
 	.hero-text p {

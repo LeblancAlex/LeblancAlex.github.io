@@ -37,8 +37,8 @@
 		const n = parseInt(h.slice(0, 6), 16);
 		return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [128, 128, 128];
 	};
-	const mix = (a: RGB, b: RGB, t: number): string =>
-		`rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+	const mixRGB = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => v + (b[i] - v) * t) as RGB;
+	const mix = (a: RGB, b: RGB, t: number): string => `rgb(${mixRGB(a, b, t).map(Math.round).join(',')})`;
 
 	function start() {
 		stop?.();
@@ -62,7 +62,8 @@
 		let oy = 0;
 		let nameMap = new Map<number, number>(); // index de cellule -> délai d'apparition (ms)
 		let quiet: { x0: number; y0: number; x1: number; y1: number }[] = [];
-		let palette = { bg: [] as string[], name: [] as string[], hover: '' };
+		let quietFactor = new Float32Array(0); // atténuation des ondes par cellule (1 = aucune)
+		let palette = { bg: [] as string[][], name: [] as string[], hover: '' };
 		let pointer = { x: -1e6, y: -1e6, moved: 0 };
 		const ripples: Ripple[] = [];
 		const t0 = performance.now();
@@ -70,16 +71,22 @@
 		let lastFrame = 0;
 		let visible = true;
 		const LEVELS = 7;
+		const BANDS = 8; // dégradé de couleur des ondes, de --brand à --pf-2
 
 		function readPalette() {
 			const css = getComputedStyle(document.documentElement);
 			const brand = hex(css.getPropertyValue('--brand'));
 			const bg = hex(css.getPropertyValue('--bg-deep'));
+			const second = hex(css.getPropertyValue('--pf-2') || css.getPropertyValue('--accent-2'));
 			const light = css.colorScheme === 'light' || document.documentElement.dataset.theme === 'clair';
 			const base = light ? 0.07 : 0.06;
 			palette = {
 				// Niveaux de fond : de la grille à peine visible jusqu'aux crêtes.
-				bg: Array.from({ length: LEVELS }, (_, i) => mix(bg, brand, base + (i / (LEVELS - 1)) * (light ? 0.26 : 0.3))),
+				// Une série par bande de couleur, de la couleur principale à la seconde.
+				bg: Array.from({ length: BANDS }, (_, b) => {
+					const tint = mixRGB(brand, second, b / (BANDS - 1));
+					return Array.from({ length: LEVELS }, (_, i) => mix(bg, tint, base + (i / (LEVELS - 1)) * (light ? 0.26 : 0.3)));
+				}),
 				// Nom : creux, normal, clair, crête.
 				name: [mix(bg, brand, 0.55), mix(brand, brand, 0), mix(brand, white, 0.3), mix(brand, white, 0.6)],
 				hover: mix(bg, brand, 0.5),
@@ -123,6 +130,28 @@
 					y1: (q.bottom - rect.top + pad) * dpr,
 				};
 			});
+
+			// Fondu progressif autour du texte : pas de bord net, les ondes s'effacent vers le centre.
+			quietFactor = new Float32Array(gridRows * gridCols).fill(1);
+			for (const q of quiet) {
+				const hx = (q.x1 - q.x0) / 2;
+				const hy = (q.y1 - q.y0) / 2;
+				const mx = q.x0 + hx;
+				const my = q.y0 + hy;
+				for (let r = 0; r < gridRows; r++) {
+					const dy = Math.abs(oy + r * pitch + pitch / 2 - my) / hy;
+					if (dy > 1.5) continue;
+					for (let c = 0; c < gridCols; c++) {
+						const dx = Math.abs(ox + c * pitch + pitch / 2 - mx) / hx;
+						if (dx > 1.5) continue;
+						const d = Math.cbrt(dx * dx * dx + dy * dy * dy);
+						const t = Math.min(1, Math.max(0, (d - 0.55) / 0.85));
+						const f = 0.1 + 0.9 * t * t * (3 - 2 * t);
+						const i = r * gridCols + c;
+						if (f < quietFactor[i]) quietFactor[i] = f;
+					}
+				}
+			}
 		}
 
 		function draw(now: number) {
@@ -142,7 +171,8 @@
 
 			for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t > 2.6) ripples.splice(i, 1);
 
-			const bgBuckets: number[][] = Array.from({ length: LEVELS }, () => []);
+			const bgBuckets: number[][] = Array.from({ length: LEVELS * BANDS }, () => []);
+			const drift = 0.12 * Math.sin(t * 0.15);
 			const nameBuckets: number[][] = [[], [], [], []];
 			const hoverBucket: number[] = [];
 			const size = pitch - gap;
@@ -181,14 +211,11 @@
 						continue;
 					}
 
-					let a = Math.max(0, v);
-					for (const q of quiet) {
-						if (cx > q.x0 && cx < q.x1 && cy > q.y0 && cy < q.y1) {
-							a *= 0.15;
-							break;
-						}
-					}
-					bgBuckets[Math.min(LEVELS - 1, Math.floor(Math.pow(a, 1.8) * LEVELS))].push(x, y);
+					const a = Math.max(0, v) * quietFactor[idx];
+					// Dégradé en diagonale, qui glisse lentement avec le temps.
+					const g = Math.min(0.999, Math.max(0, (0.6 * cx) / W + (0.4 * cy) / H + drift));
+					const band = Math.floor(g * BANDS);
+					bgBuckets[band * LEVELS + Math.min(LEVELS - 1, Math.floor(Math.pow(a, 1.8) * LEVELS))].push(x, y);
 				}
 			}
 
@@ -199,7 +226,7 @@
 				for (let i = 0; i < bucket.length; i += 2) ctx!.rect(Math.round(bucket[i]), Math.round(bucket[i + 1]), size, size);
 				ctx!.fill();
 			};
-			bgBuckets.forEach((b, i) => fill(b, palette.bg[i]));
+			bgBuckets.forEach((b, i) => fill(b, palette.bg[Math.floor(i / LEVELS)][i % LEVELS]));
 			fill(hoverBucket, palette.hover);
 			nameBuckets.forEach((b, i) => fill(b, palette.name[i]));
 		}
