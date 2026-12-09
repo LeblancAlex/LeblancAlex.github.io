@@ -18,9 +18,9 @@ Le système a des thèmes qui changent d'un coup les couleurs du terminal, de l'
 
 ## Pour commencer
 
-1. Lisez le manuel d'Omarchy (lien sur omarchy.org). Il explique l'installation et les raccourcis.
-2. Installez-le sur un ordinateur ou un disque réservé à cet usage : l'installation efface le disque choisi.
-3. Apprenez les raccourcis de base : Super + Espace ouvre le lanceur d'applications, Super + Entrée ouvre un terminal et Super + K affiche la liste des raccourcis.
+1. Lire le manuel d'Omarchy (lien sur omarchy.org). Il explique l'installation et les raccourcis.
+2. L'installer sur un ordinateur ou un disque réservé à cet usage : l'installation efface le disque choisi.
+3. Apprendre les raccourcis de base : Super + Espace ouvre le lanceur d'applications, Super + Entrée ouvre un terminal et Super + K affiche la liste des raccourcis.
 
 ## Bon à savoir
 

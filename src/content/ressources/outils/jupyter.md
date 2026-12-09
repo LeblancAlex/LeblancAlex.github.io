@@ -18,10 +18,10 @@ Le nom vient des trois premiers langages pris en charge : Julia, Python et R.
 
 ## Pour commencer
 
-1. Dans VS Code, installez les extensions Python et Jupyter, puis créez un fichier `.ipynb`.
-2. Ou utilisez Google Colab, qui fait tourner des cahiers dans le navigateur, sans installation.
-3. Écrivez le texte en Markdown et les équations en LaTeX, par exemple `$E = mc^2$`.
+1. Dans VS Code, installer les extensions Python et Jupyter, puis créer un fichier `.ipynb`.
+2. Ou utiliser Google Colab, qui fait tourner des cahiers dans le navigateur, sans installation.
+3. Écrire le texte en Markdown et les équations en LaTeX, par exemple `$E = mc^2$`.
 
 ## Bon à savoir
 
-- L'ordre d'exécution des cellules compte. Avant de remettre un travail, redémarrez le noyau et exécutez tout, pour vérifier que le cahier fonctionne du début à la fin.
+- L'ordre d'exécution des cellules compte. Avant de remettre un travail, redémarrer le noyau et tout exécuter, pour vérifier que le cahier fonctionne du début à la fin.

@@ -19,4 +19,4 @@ La communauté a publié des centaines de modules, et on peut écrire le sien.
 ## Par où commencer
 
 - Le guide d'installation de la documentation (docs.magicmirror.builders).
-- La liste des modules de la communauté, pour trouver par exemple l'horaire d'autobus de votre ville.
+- La liste des modules de la communauté, pour trouver par exemple l'horaire d'autobus de sa ville.

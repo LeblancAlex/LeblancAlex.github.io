@@ -18,10 +18,10 @@ On s'en sert pour les rapports de laboratoire, les notes de cours et les présen
 
 ## Pour commencer
 
-1. Créez un compte gratuit sur typst.app pour écrire dans le navigateur, avec un aperçu en direct.
-2. Ou installez l'extension Tinymist dans VS Code pour travailler sur votre ordinateur.
-3. Essayez une équation : `$ F = m a $` (avec des espaces) donne une équation centrée, `$x^2$` une équation dans le texte.
-4. Cherchez des modèles de rapports et des paquets dans Typst Universe (typst.app/universe).
+1. Créer un compte gratuit sur typst.app pour écrire dans le navigateur, avec un aperçu en direct.
+2. Ou installer l'extension Tinymist dans VS Code pour travailler sur l'ordinateur.
+3. Essayer une équation : `$ F = m a $` (avec des espaces) donne une équation centrée, `$x^2$` une équation dans le texte.
+4. Chercher des modèles de rapports et des paquets dans Typst Universe (typst.app/universe).
 
 ## Bon à savoir
 

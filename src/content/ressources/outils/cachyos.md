@@ -19,9 +19,9 @@ Comme Arch Linux, c'est une distribution en publication continue (*rolling relea
 
 ## Pour commencer
 
-1. Téléchargez l'image ISO sur cachyos.org et copiez-la sur une clé USB.
-2. Pendant l'installation, choisissez l'environnement de bureau : KDE Plasma, GNOME, Hyprland, etc.
-3. Pour la documentation, consultez le wiki de CachyOS (wiki.cachyos.org) et celui d'Arch Linux.
+1. Télécharger l'image ISO sur cachyos.org et la copier sur une clé USB.
+2. Pendant l'installation, choisir l'environnement de bureau : KDE Plasma, GNOME, Hyprland, etc.
+3. Pour la documentation, consulter le wiki de CachyOS (wiki.cachyos.org) et celui d'Arch Linux.
 
 ## Bon à savoir
 

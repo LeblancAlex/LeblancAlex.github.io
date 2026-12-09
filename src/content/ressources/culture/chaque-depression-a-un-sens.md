@@ -18,4 +18,4 @@ Johann Hari a pris des antidépresseurs pendant des années. Il a interrogé des
 
 ## Pourquoi le lire
 
-Le livre présente la dépression comme une question de société autant que de biologie. Il ne remplace pas un avis médical : si vous prenez un traitement, parlez-en à un médecin avant de le changer.
+Le livre présente la dépression comme une question de société autant que de biologie. Il ne remplace pas un avis médical : en cas de traitement, en parler à un médecin avant de le changer.

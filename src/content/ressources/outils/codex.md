@@ -19,12 +19,12 @@ Il fonctionne dans le terminal, dans VS Code et ses dérivés (Cursor, Windsurf)
 
 ## Pour commencer
 
-1. Installez l'extension Codex dans VS Code, ou l'outil en ligne de commande avec `npm install -g @openai/codex`.
-2. Connectez-vous avec votre compte ChatGPT ou une clé d'API OpenAI.
-3. Ouvrez le dossier du projet et décrivez la tâche. Demandez un plan avant toute modification.
-4. Ajoutez à la racine du projet un fichier `AGENTS.md` avec les consignes à suivre : langage, conventions, commandes de test.
+1. Installer l'extension Codex dans VS Code, ou l'outil en ligne de commande avec `npm install -g @openai/codex`.
+2. Se connecter avec son compte ChatGPT ou une clé d'API OpenAI.
+3. Ouvrir le dossier du projet et décrire la tâche. Demander un plan avant toute modification.
+4. Ajouter à la racine du projet un fichier `AGENTS.md` avec les consignes à suivre : langage, conventions, commandes de test.
 
 ## Bon à savoir
 
-- Les forfaits qui donnent accès à Codex et les limites d'utilisation changent souvent. Vérifiez la page des tarifs de ChatGPT.
+- Les forfaits qui donnent accès à Codex et les limites d'utilisation changent souvent. Vérifier la page des tarifs de ChatGPT.
 - Dans le terminal, la commande `/status` affiche l'utilisation restante.

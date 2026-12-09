@@ -15,4 +15,4 @@ GitHub Education donne aux étudiants l'accès à GitHub Copilot et au Student D
 
 ## Par où commencer
 
-- Faites la demande avec votre adresse courriel du cégep et une preuve d'inscription. La vérification peut prendre quelques jours.
+- Faire la demande avec son adresse courriel du cégep et une preuve d'inscription. La vérification peut prendre quelques jours.

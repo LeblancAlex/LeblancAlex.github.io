@@ -15,9 +15,9 @@ GeoGebra relie la géométrie, l'algèbre et le calcul. On trace une fonction ou
 
 ## Pour commencer
 
-1. Ouvrez geogebra.org/calculator dans le navigateur.
-2. Tapez une fonction avec des paramètres, par exemple `f(x) = a sin(b x)`. GeoGebra propose de créer les curseurs `a` et `b`.
-3. Essayez la calculatrice 3D pour visualiser un produit vectoriel ou l'intersection de deux plans.
+1. Ouvrir geogebra.org/calculator dans le navigateur.
+2. Taper une fonction avec des paramètres, par exemple `f(x) = a sin(b x)`. GeoGebra propose de créer les curseurs `a` et `b`.
+3. Essayer la calculatrice 3D pour visualiser un produit vectoriel ou l'intersection de deux plans.
 
 ## Bon à savoir
 

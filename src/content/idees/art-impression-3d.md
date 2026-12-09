@@ -5,7 +5,7 @@ domaines: ["Maths", "Impression 3D", "Art génératif"]
 difficulte: 2
 materiel: "Une imprimante 3D et du filament PLA, idéalement de deux couleurs. Un cadre ou un panneau pour l'assemblage."
 logiciel: "Python, un logiciel de CAO (Onshape, FreeCAD ou Blender) et un logiciel de tranchage"
-defi: "Passer d'une forme mathématique à un fichier imprimable : une épaisseur suffisante, des surplombs que l'imprimante peut faire et, pour des pièces qui s'emboîtent, le bon jeu entre elles. Imprimez d'abord une petite version d'essai."
+defi: "Passer d'une forme mathématique à un fichier imprimable : une épaisseur suffisante, des surplombs que l'imprimante peut faire et, pour des pièces qui s'emboîtent, le bon jeu entre elles. Imprimer d'abord une petite version d'essai."
 ordre: 13
 ressources:
   - outils/python
@@ -25,9 +25,9 @@ ressources:
 
 ## Étapes suggérées
 
-1. Choisissez une œuvre. Pour un pavage de Penrose, lisez sur les deux méthodes de construction : la subdivision de triangles de Robinson et la méthode des pentagrilles de de Bruijn.
-2. Demandez à l'agent d'écrire un programme Python qui génère le pavage et l'affiche avec Matplotlib. Vérifiez que le rapport entre le nombre de losanges épais et de losanges minces s'approche du nombre d'or (environ 1,618).
-3. Exportez les tuiles en SVG pour les extruder dans Onshape ou FreeCAD, ou générez directement des fichiers STL en Python avec la bibliothèque trimesh. Laissez un jeu d'environ 0,2 mm entre les pièces.
-4. Imprimez quelques tuiles d'essai, ajustez le jeu, puis imprimez le reste.
-5. Assemblez les tuiles sur un panneau ou dans un cadre.
-6. Gardez le code, les essais ratés et des photos du résultat pour documenter le projet.
+1. Choisir une œuvre. Pour un pavage de Penrose, lire sur les deux méthodes de construction : la subdivision de triangles de Robinson et la méthode des pentagrilles de de Bruijn.
+2. Demander à l'agent d'écrire un programme Python qui génère le pavage et l'affiche avec Matplotlib. Vérifier que le rapport entre le nombre de losanges épais et de losanges minces s'approche du nombre d'or (environ 1,618).
+3. Exporter les tuiles en SVG pour les extruder dans Onshape ou FreeCAD, ou générer directement des fichiers STL en Python avec la bibliothèque trimesh. Laisser un jeu d'environ 0,2 mm entre les pièces.
+4. Imprimer quelques tuiles d'essai, ajuster le jeu, puis imprimer le reste.
+5. Assembler les tuiles sur un panneau ou dans un cadre.
+6. Garder le code, les essais ratés et des photos du résultat pour documenter le projet.

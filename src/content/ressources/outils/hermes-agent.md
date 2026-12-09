@@ -20,11 +20,11 @@ Après une tâche réussie, il peut en faire une « compétence » (un fichier `
 
 ## Pour commencer
 
-1. Suivez les instructions d'installation de la documentation : une commande pour Linux, macOS et WSL2, une autre pour Windows.
-2. Choisissez un fournisseur de modèle et ajoutez votre clé d'API.
-3. Commencez par des tâches simples et regardez les compétences qu'il crée.
+1. Suivre les instructions d'installation de la documentation : une commande pour Linux, macOS et WSL2, une autre pour Windows.
+2. Choisir un fournisseur de modèle et ajouter sa clé d'API.
+3. Commencer par des tâches simples et regarder les compétences qu'il crée.
 
 ## Bon à savoir
 
-- Comme pour tout agent qui exécute des commandes, limitez ses accès et vérifiez ce qu'il fait.
+- Comme pour tout agent qui exécute des commandes, limiter ses accès et vérifier ce qu'il fait.
 - Le format `SKILL.md` est un format ouvert (agentskills.io), utilisé aussi par d'autres agents, dont Claude Code.

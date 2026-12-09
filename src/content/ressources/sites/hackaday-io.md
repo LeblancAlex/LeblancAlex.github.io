@@ -16,4 +16,4 @@ Hackaday.io héberge des projets documentés par leurs auteurs, souvent plus tec
 
 ## Par où commencer
 
-- Cherchez un projet proche du vôtre et lisez les journaux de bord (« logs »). Ils montrent les problèmes rencontrés et les solutions trouvées.
+- Chercher un projet semblable et lire les journaux de bord (« logs »). Ils montrent les problèmes rencontrés et les solutions trouvées.

@@ -15,5 +15,5 @@ Des projets décrits étape par étape par leurs auteurs, avec des photos : éle
 
 ## Par où commencer
 
-- Cherchez le nom de votre projet en anglais (par exemple « smart mirror » ou « sand table ») pour voir comment d'autres l'ont fait.
-- Lisez les commentaires. Ils signalent souvent les erreurs et les améliorations possibles.
+- Chercher le nom du projet en anglais (par exemple « smart mirror » ou « sand table ») pour voir comment d'autres l'ont fait.
+- Lire les commentaires. Ils signalent souvent les erreurs et les améliorations possibles.

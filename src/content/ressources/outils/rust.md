@@ -18,9 +18,9 @@ On l'utilise pour des outils en ligne de commande, des serveurs et des systèmes
 
 ## Pour commencer
 
-1. Installez Rust avec rustup (rust-lang.org).
-2. Installez l'extension rust-analyzer dans VS Code.
-3. Créez un projet avec `cargo new mon-projet`, puis lancez-le avec `cargo run`.
+1. Installer Rust avec rustup (rust-lang.org).
+2. Installer l'extension rust-analyzer dans VS Code.
+3. Créer un projet avec `cargo new mon-projet`, puis le lancer avec `cargo run`.
 4. Le livre officiel, *The Rust Programming Language*, est gratuit en ligne.
 
 ## Bon à savoir

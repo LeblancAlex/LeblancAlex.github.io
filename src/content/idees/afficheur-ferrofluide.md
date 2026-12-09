@@ -15,8 +15,8 @@ ressources:
 
 ## Étapes suggérées
 
-1. Testez un seul électroaimant sous un peu de ferrofluide dans une soucoupe.
-2. Cherchez un liquide de suspension et un contenant qui empêchent le ferrofluide de tacher la paroi.
-3. Commandez une grille d'électroaimants avec leurs pilotes.
-4. Analysez le son du micro en temps réel (transformée de Fourier) et associez des bandes de fréquences aux électroaimants.
-5. Travaillez sur une surface protégée : le ferrofluide tache les vêtements et les surfaces.
+1. Tester un seul électroaimant sous un peu de ferrofluide dans une soucoupe.
+2. Chercher un liquide de suspension et un contenant qui empêchent le ferrofluide de tacher la paroi.
+3. Commander une grille d'électroaimants avec leurs pilotes.
+4. Analyser le son du micro en temps réel (transformée de Fourier) et associer des bandes de fréquences aux électroaimants.
+5. Travailler sur une surface protégée : le ferrofluide tache les vêtements et les surfaces.

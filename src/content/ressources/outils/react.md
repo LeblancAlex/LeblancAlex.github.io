@@ -18,9 +18,9 @@ C'est la bibliothèque la plus utilisée pour les applications web. On trouve do
 
 ## Pour commencer
 
-1. Installez Node.js.
-2. Créez un projet avec Vite : `npm create vite@latest`, puis choisissez React.
-3. Suivez le tutoriel officiel sur react.dev, qui fait construire un jeu de tic-tac-toe.
+1. Installer Node.js.
+2. Créer un projet avec Vite : `npm create vite@latest`, puis choisir React.
+3. Suivre le tutoriel officiel sur react.dev, qui fait construire un jeu de tic-tac-toe.
 
 ## Bon à savoir
 

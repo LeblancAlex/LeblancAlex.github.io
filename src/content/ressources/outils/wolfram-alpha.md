@@ -15,8 +15,8 @@ Wolfram Alpha répond à des questions de calcul écrites en anglais ou en notat
 
 ## Pour commencer
 
-1. Allez sur wolframalpha.com et tapez une expression.
-2. Servez-vous-en pour vérifier un calcul fait à la main, pas pour le remplacer.
+1. Aller sur wolframalpha.com et taper une expression.
+2. S'en servir pour vérifier un calcul fait à la main, pas pour le remplacer.
 
 ## Bon à savoir
 

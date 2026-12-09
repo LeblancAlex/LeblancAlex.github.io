@@ -14,8 +14,8 @@ ressources:
 
 ## Étapes suggérées
 
-1. Assemblez le rail en aluminium, le chariot et la courroie.
-2. Faites avancer le chariot à vitesse constante avec le moteur pas-à-pas et son pilote.
-3. Programmez des profils d'accélération (trapézoïdaux, puis en S), par exemple avec la bibliothèque AccelStepper.
-4. Ajoutez un mode accéléré : le chariot avance d'un petit pas, la caméra prend une photo, et ainsi de suite.
-5. Ajoutez le moteur de rotation et synchronisez les deux mouvements.
+1. Assembler le rail en aluminium, le chariot et la courroie.
+2. Faire avancer le chariot à vitesse constante avec le moteur pas-à-pas et son pilote.
+3. Programmer des profils d'accélération (trapézoïdaux, puis en S), par exemple avec la bibliothèque AccelStepper.
+4. Ajouter un mode accéléré : le chariot avance d'un petit pas, la caméra prend une photo, et ainsi de suite.
+5. Ajouter le moteur de rotation et synchroniser les deux mouvements.

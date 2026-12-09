@@ -15,8 +15,8 @@ ressources:
 
 ## Étapes suggérées
 
-1. Imprimez un mécanisme d'yeux existant (on en trouve sur Printables) pour comprendre le principe.
-2. Commandez les servomoteurs, par exemple avec une carte de pilotage PCA9685.
-3. Détectez les visages dans l'image de la caméra avec OpenCV ou MediaPipe.
-4. Convertissez la position du visage dans l'image en angles pour les servomoteurs.
-5. Ajoutez des clignements et de petits mouvements aléatoires pour que le regard paraisse naturel.
+1. Imprimer un mécanisme d'yeux existant (on en trouve sur Printables) pour comprendre le principe.
+2. Commander les servomoteurs, par exemple avec une carte de pilotage PCA9685.
+3. Détecter les visages dans l'image de la caméra avec OpenCV ou MediaPipe.
+4. Convertir la position du visage dans l'image en angles pour les servomoteurs.
+5. Ajouter des clignements et de petits mouvements aléatoires pour que le regard paraisse naturel.

@@ -18,8 +18,8 @@ On peut aussi écrire des serveurs et des scripts avec Node.js. Le logiciel Magi
 
 ## Pour commencer
 
-1. Installez la version LTS depuis nodejs.org.
-2. Vérifiez l'installation avec `node --version` et `npm --version`.
+1. Installer la version LTS depuis nodejs.org.
+2. Vérifier l'installation avec `node --version` et `npm --version`.
 3. Dans un dossier de projet, `npm install` installe les paquets listés dans `package.json`.
 
 ## Bon à savoir

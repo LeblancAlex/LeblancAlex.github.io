@@ -14,5 +14,5 @@ Digi-Key vend des composants électroniques : résistances, condensateurs, circu
 
 ## Bon à savoir
 
-- Utilisez les filtres (valeur, boîtier, quantité en stock) pour trouver la bonne pièce.
-- Lisez la fiche technique (« datasheet ») avant de commander.
+- Utiliser les filtres (valeur, boîtier, quantité en stock) pour trouver la bonne pièce.
+- Lire la fiche technique (« datasheet ») avant de commander.

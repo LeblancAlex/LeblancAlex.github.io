@@ -19,9 +19,9 @@ Tous les supercalculateurs du classement TOP500 fonctionnent sous Linux depuis 2
 
 ## Pour commencer
 
-1. Essayez Linux sans rien installer : démarrez l'ordinateur sur une clé USB « live » d'Ubuntu, de Linux Mint ou de Fedora.
+1. Essayer Linux sans rien installer : démarrer l'ordinateur sur une clé USB « live » d'Ubuntu, de Linux Mint ou de Fedora.
 2. Sous Windows, WSL (Windows Subsystem for Linux) donne un terminal Linux sans quitter Windows.
-3. Apprenez quelques commandes de base : `ls`, `cd`, `cp`, `mv`, `mkdir` et `man`, qui affiche le manuel d'une commande.
+3. Apprendre quelques commandes de base : `ls`, `cd`, `cp`, `mv`, `mkdir` et `man`, qui affiche le manuel d'une commande.
 
 ## Bon à savoir
 

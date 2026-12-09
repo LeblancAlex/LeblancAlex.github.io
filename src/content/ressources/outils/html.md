@@ -18,9 +18,9 @@ Un portfolio simple peut tenir dans un seul fichier HTML avec un peu de CSS.
 
 ## Pour commencer
 
-1. Créez un fichier `index.html` dans VS Code, tapez `!` puis Tab pour obtenir la structure de base.
-2. Ouvrez le fichier dans un navigateur pour voir le résultat.
-3. Suivez le cours de HTML et de CSS de freeCodeCamp, ou les guides de MDN.
+1. Créer un fichier `index.html` dans VS Code, taper `!` puis Tab pour obtenir la structure de base.
+2. Ouvrir le fichier dans un navigateur pour voir le résultat.
+3. Suivre le cours de HTML et de CSS de freeCodeCamp, ou les guides de MDN.
 
 ## Bon à savoir
 

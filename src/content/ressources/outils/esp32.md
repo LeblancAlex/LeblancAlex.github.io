@@ -17,11 +17,11 @@ L'ESP32 est un microcontrôleur avec Wi-Fi et Bluetooth intégrés. Il se progra
 
 ## Pour commencer
 
-1. Achetez une carte de développement qui se branche en USB, par exemple une ESP32-DevKitC.
-2. Programmez-la avec l'IDE Arduino (après avoir ajouté le paquet de cartes ESP32) ou avec PlatformIO.
-3. Commencez par l'exemple qui se connecte au Wi-Fi, puis par un petit serveur web qui allume une DEL.
+1. Acheter une carte de développement qui se branche en USB, par exemple une ESP32-DevKitC.
+2. La programmer avec l'IDE Arduino (après avoir ajouté le paquet de cartes ESP32) ou avec PlatformIO.
+3. Commencer par l'exemple qui se connecte au Wi-Fi, puis par un petit serveur web qui allume une DEL.
 4. Random Nerd Tutorials a des dizaines de projets détaillés pour l'ESP32.
 
 ## Bon à savoir
 
-- Il existe plusieurs variantes (ESP32-S3, ESP32-C3, etc.). Vérifiez laquelle votre tutoriel utilise.
+- Il existe plusieurs variantes (ESP32-S3, ESP32-C3, etc.). Vérifier laquelle le tutoriel utilise.

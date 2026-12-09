@@ -18,9 +18,9 @@ Tout fonctionne dans le navigateur, donc il n'y a rien à installer, et plusieur
 
 ## Pour commencer
 
-1. Créez un compte éducation sur onshape.com.
-2. Suivez les cours gratuits du Onshape Learning Center.
-3. Commencez par une pièce simple, comme un support de capteur, et imprimez-la.
+1. Créer un compte éducation sur onshape.com.
+2. Suivre les cours gratuits du Onshape Learning Center.
+3. Commencer par une pièce simple, comme un support de capteur, et l'imprimer.
 
 ## Bon à savoir
 

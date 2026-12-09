@@ -17,9 +17,9 @@ On travaille dans VS Code, avec la complétion du code, Git et l'agent d'IA.
 
 ## Pour commencer
 
-1. Installez l'extension PlatformIO IDE dans VS Code.
-2. Créez un projet, choisissez votre carte et le cadre « Arduino ».
-3. Ajoutez les bibliothèques avec la ligne `lib_deps` du fichier `platformio.ini`.
+1. Installer l'extension PlatformIO IDE dans VS Code.
+2. Créer un projet, choisir sa carte et le cadre « Arduino ».
+3. Ajouter les bibliothèques avec la ligne `lib_deps` du fichier `platformio.ini`.
 
 ## Bon à savoir
 

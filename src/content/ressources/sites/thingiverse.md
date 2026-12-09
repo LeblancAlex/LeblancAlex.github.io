@@ -16,4 +16,4 @@ Thingiverse est l'un des plus anciens sites de partage de modèles 3D. Il a beau
 
 ## Par où commencer
 
-- Regardez les « Makes » d'un modèle : ce sont des photos d'impressions faites par d'autres personnes.
+- Regarder les « Makes » d'un modèle : ce sont des photos d'impressions faites par d'autres personnes.

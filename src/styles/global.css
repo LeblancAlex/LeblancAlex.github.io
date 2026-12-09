@@ -55,23 +55,23 @@
 	--selection: #292e42;
 }
 
-/* Thème Omarchy « Dolomites » (Alexandre Leblanc) */
+/* Thème « Dolomites » : clair, gris, vert et bleu pâle (couleurs du thème Omarchy d'Alexandre Leblanc) */
 [data-theme='dolomites'] {
-	color-scheme: dark;
-	--bg-deep: #0a0e12;
-	--bg: #0f1419;
-	--surface: #141b22;
-	--surface-2: #1a232c;
-	--border-subtle: #1c2630;
-	--border-strong: #2e3a4a;
-	--text: #e8eef2;
-	--text-secondary: #c4ced6;
-	--text-muted: #8a8478;
-	--brand: #7fb3d5;
-	--brand-ink: #0a0e12;
-	--accent-2: #6b9e47;
-	--warn: #d8b36a;
-	--selection: #2e3a4a;
+	color-scheme: light;
+	--bg-deep: #eef2f4;
+	--bg: #f9fbfc;
+	--surface: #ffffff;
+	--surface-2: #eef2f4;
+	--border-subtle: #dde3e7;
+	--border-strong: #aab3ba;
+	--text: #141b22;
+	--text-secondary: #36424d;
+	--text-muted: #5f5a51;
+	--brand: #3e6b2a;
+	--brand-ink: #ffffff;
+	--accent-2: #2f74a3;
+	--warn: #9a5a00;
+	--selection: #cfe5f3;
 }
 
 /* Thème Omarchy « Helios » (Alexandre Leblanc) */
@@ -98,6 +98,12 @@
 	--brand-line: color-mix(in srgb, var(--brand) 40%, transparent);
 	--warn-soft: color-mix(in srgb, var(--warn) 10%, transparent);
 	--warn-line: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+
+/* Dolomites : les filets et les survols prennent le bleu pâle, le texte reste vert. */
+[data-theme='dolomites'] {
+	--brand-soft: color-mix(in srgb, #7fb3d5 16%, transparent);
+	--brand-line: #7fb3d5;
 }
 
 /* ==========================================================================
@@ -557,7 +563,7 @@ html.vt-local::view-transition-group(*) {
 }
 
 /* ==========================================================================
-   Texte long (billets)
+   Texte long (articles)
    ========================================================================== */
 
 .prose {

@@ -12,16 +12,16 @@ infos:
 
 ## À quoi ça sert
 
-Un VPN fait passer votre connexion Internet par un serveur intermédiaire, dans un tunnel chiffré. Le réseau Wi-Fi que vous utilisez (café, bibliothèque, aéroport) et votre fournisseur Internet voient seulement que vous êtes connecté au VPN, pas les sites que vous visitez. Les sites, eux, voient l'adresse IP du serveur VPN au lieu de la vôtre.
+Un VPN fait passer la connexion Internet par un serveur intermédiaire, dans un tunnel chiffré. Le réseau Wi-Fi utilisé (café, bibliothèque, aéroport) et le fournisseur Internet voient seulement la connexion au VPN, pas les sites visités. Les sites, eux, voient l'adresse IP du serveur VPN au lieu de la vraie adresse.
 
 La version gratuite de Proton VPN n'a pas de limite de données ni de publicité, mais le choix de serveurs est limité.
 
 ## Pour commencer
 
-1. Créez un compte Proton (le même que pour Proton Mail).
-2. Installez l'application sur votre ordinateur ou votre cellulaire et connectez-vous à un serveur.
+1. Créer un compte Proton (le même que pour Proton Mail).
+2. Installer l'application sur l'ordinateur ou le cellulaire et se connecter à un serveur.
 
 ## Bon à savoir
 
-- Un VPN ne rend pas anonyme. Un site vous reconnaît quand même si vous êtes connecté à votre compte.
-- Certains réseaux, comme ceux des établissements d'enseignement, encadrent l'usage des VPN. Respectez leurs règles.
+- Un VPN ne rend pas anonyme. Un site reconnaît quand même un utilisateur connecté à son compte.
+- Certains réseaux, comme ceux des établissements d'enseignement, encadrent l'usage des VPN. Respecter leurs règles.

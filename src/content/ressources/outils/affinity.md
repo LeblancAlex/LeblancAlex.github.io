@@ -17,9 +17,9 @@ Affinity regroupe dans une seule application la retouche photo, le dessin vector
 
 ## Pour commencer
 
-1. Créez un compte Canva gratuit et téléchargez Affinity.
-2. Pour une affiche, créez un document à la taille finale, par exemple 24 × 36 po.
+1. Créer un compte Canva gratuit et télécharger Affinity.
+2. Pour une affiche, créer un document à la taille finale, par exemple 24 × 36 po.
 
 ## Bon à savoir
 
-- Exportez les schémas en SVG ou en PDF pour qu'ils restent nets à toutes les tailles.
+- Exporter les schémas en SVG ou en PDF pour qu'ils restent nets à toutes les tailles.

@@ -52,7 +52,8 @@ const img = Math.round(size * 0.68);
 		border: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent);
 	}
 
-	:global([data-theme='clair']) .logo {
+	:global([data-theme='clair']) .logo,
+	:global([data-theme='dolomites']) .logo {
 		background: #fff;
 	}
 
@@ -71,7 +72,8 @@ const img = Math.round(size * 0.68);
 		font-weight: 600;
 	}
 
-	:global([data-theme='clair']) .mono {
+	:global([data-theme='clair']) .mono,
+	:global([data-theme='dolomites']) .mono {
 		background: color-mix(in oklch, hsl(var(--h) 70% 60%) 16%, var(--surface));
 	}
 </style>

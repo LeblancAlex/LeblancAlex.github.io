@@ -18,4 +18,4 @@ Andrew Huberman, professeur de neurobiologie à la Faculté de médecine de Stan
 
 ## Bon à savoir
 
-- Des scientifiques lui reprochent parfois de présenter des résultats préliminaires comme des conseils sûrs. Vérifiez les études avant de changer vos habitudes, et demandez l'avis d'un médecin avant de prendre un supplément.
+- Des scientifiques lui reprochent parfois de présenter des résultats préliminaires comme des conseils sûrs. Vérifier les études avant de changer ses habitudes, et demander l'avis d'un médecin avant de prendre un supplément.

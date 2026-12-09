@@ -17,9 +17,9 @@ DaVinci Resolve fait le montage vidéo, l'étalonnage des couleurs, les effets v
 
 ## Pour commencer
 
-1. Téléchargez la version gratuite sur blackmagicdesign.com. Un formulaire est demandé avant le téléchargement.
-2. Utilisez la page Cut pour un premier montage rapide.
-3. Exportez en H.264 (MP4) pour YouTube ou un portfolio.
+1. Télécharger la version gratuite sur blackmagicdesign.com. Un formulaire est demandé avant le téléchargement.
+2. Utiliser la page Cut pour un premier montage rapide.
+3. Exporter en H.264 (MP4) pour YouTube ou un portfolio.
 
 ## Bon à savoir
 

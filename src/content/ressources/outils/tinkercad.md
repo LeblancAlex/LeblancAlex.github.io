@@ -18,10 +18,10 @@ Il a aussi un simulateur de circuits Arduino, avec composants et code, pour test
 
 ## Pour commencer
 
-1. Créez un compte gratuit sur tinkercad.com.
-2. Faites les leçons intégrées, qui prennent quelques minutes chacune.
-3. Exportez la pièce en STL pour l'imprimer.
+1. Créer un compte gratuit sur tinkercad.com.
+2. Faire les leçons intégrées, qui prennent quelques minutes chacune.
+3. Exporter la pièce en STL pour l'imprimer.
 
 ## Bon à savoir
 
-- Pour des pièces précises avec des cotes modifiables, passez ensuite à Onshape ou à FreeCAD.
+- Pour des pièces précises avec des cotes modifiables, passer ensuite à Onshape ou à FreeCAD.

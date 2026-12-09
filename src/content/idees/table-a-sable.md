@@ -15,9 +15,9 @@ ressources:
 
 ## Étapes suggérées
 
-1. Choisissez le mécanisme : cartésien (deux axes, X et Y) ou polaire (bras rotatif et chariot).
-2. Faites tourner un moteur pas-à-pas avec son pilote, puis les deux ensemble.
-3. Générez des motifs en Python (spirales, rosaces, courbes de Lissajous) et convertissez-les en coordonnées pour la table.
-4. Envoyez les coordonnées au microcontrôleur, par exemple sous forme de G-code.
-5. Construisez la table, placez l'aimant sous la surface et faites un essai avec la bille.
-6. Réduisez le bruit des moteurs (micropas, pilotes silencieux comme le TMC2209) et ajoutez l'éclairage.
+1. Choisir le mécanisme : cartésien (deux axes, X et Y) ou polaire (bras rotatif et chariot).
+2. Faire tourner un moteur pas-à-pas avec son pilote, puis les deux ensemble.
+3. Générer des motifs en Python (spirales, rosaces, courbes de Lissajous) et les convertir en coordonnées pour la table.
+4. Envoyer les coordonnées au microcontrôleur, par exemple sous forme de G-code.
+5. Construire la table, placer l'aimant sous la surface et faire un essai avec la bille.
+6. Réduire le bruit des moteurs (micropas, pilotes silencieux comme le TMC2209) et ajouter l'éclairage.

@@ -15,9 +15,9 @@ Desmos trace une fonction dès qu'on la tape. Si l'expression contient un param�
 
 ## Pour commencer
 
-1. Ouvrez desmos.com/calculator.
-2. Tapez `y = a x^2 + b x + c` et acceptez les curseurs proposés.
-3. Entrez des mesures dans un tableau, puis tapez `y_1 ~ m x_1 + b` pour obtenir une régression linéaire.
+1. Ouvrir desmos.com/calculator.
+2. Taper `y = a x^2 + b x + c` et accepter les curseurs proposés.
+3. Entrer des mesures dans un tableau, puis taper `y_1 ~ m x_1 + b` pour obtenir une régression linéaire.
 
 ## Bon à savoir
 

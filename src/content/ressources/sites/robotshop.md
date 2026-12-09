@@ -14,4 +14,4 @@ RobotShop vend des pièces de robotique : moteurs, servomoteurs, capteurs, carte
 
 ## Bon à savoir
 
-- Pour les composants électroniques de base, comparez les prix et les délais avec Digi-Key et Mouser.
+- Pour les composants électroniques de base, comparer les prix et les délais avec Digi-Key et Mouser.

@@ -16,9 +16,9 @@ ressources:
 
 ## Étapes suggérées
 
-1. Jouez contre Stockfish dans le terminal du Raspberry Pi avec la bibliothèque `python-chess`.
-2. Construisez le chariot à deux axes sous la planche et envoyez-le à chaque case.
-3. Ajoutez l'électroaimant et déplacez une pièce aimantée d'une case à l'autre.
-4. Programmez des trajets qui passent entre les cases pour éviter les autres pièces.
-5. Détectez les coups de l'humain avec des capteurs à effet Hall ou des interrupteurs à lames sous chaque case.
-6. Reliez le tout : le Pi lit le coup, demande la réponse à Stockfish et commande le chariot.
+1. Jouer contre Stockfish dans le terminal du Raspberry Pi avec la bibliothèque `python-chess`.
+2. Construire le chariot à deux axes sous la planche et l'envoyer à chaque case.
+3. Ajouter l'électroaimant et déplacer une pièce aimantée d'une case à l'autre.
+4. Programmer des trajets qui passent entre les cases pour éviter les autres pièces.
+5. Détecter les coups de l'humain avec des capteurs à effet Hall ou des interrupteurs à lames sous chaque case.
+6. Relier le tout : le Pi lit le coup, demande la réponse à Stockfish et commande le chariot.

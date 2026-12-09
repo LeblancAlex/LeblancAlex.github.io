@@ -17,4 +17,4 @@ La documentation officielle d'Arduino : la fiche de chaque carte (broches, tensi
 ## Par où commencer
 
 - La « Language Reference », pour comprendre une fonction comme `analogRead()` ou `millis()`.
-- La fiche technique de votre carte, pour connaître la tension de chaque broche.
+- La fiche technique de la carte, pour connaître la tension de chaque broche.

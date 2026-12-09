@@ -1,7 +1,7 @@
 ---
 nom: "Mathematica"
 categorie: calcul
-description: "Logiciel de calcul symbolique et numérique pour résoudre des équations, dériver, intégrer et visualiser des fonctions; licence payante, vérifiez si le cégep en offre une."
+description: "Logiciel de calcul symbolique et numérique pour résoudre des équations, dériver, intégrer et visualiser des fonctions; licence payante, voir si le cégep en offre une."
 url: "https://www.wolfram.com/mathematica"
 label: "wolfram.com/mathematica"
 ordre: 5
@@ -19,8 +19,8 @@ On travaille dans des cahiers qui mélangent texte, calculs et graphiques, un pe
 
 ## Pour commencer
 
-1. Vérifiez si votre cégep ou votre université a une licence.
-2. Essayez quelques commandes : `D[Sin[x]^2, x]`, `Integrate[Exp[-x^2], {x, -Infinity, Infinity}]`, `Plot[Sin[x], {x, 0, 2 Pi}]`.
+1. Vérifier si le cégep ou l'université a une licence.
+2. Essayer quelques commandes : `D[Sin[x]^2, x]`, `Integrate[Exp[-x^2], {x, -Infinity, Infinity}]`, `Plot[Sin[x], {x, 0, 2 Pi}]`.
 3. La documentation intégrée donne des exemples pour chaque fonction.
 
 ## Bon à savoir

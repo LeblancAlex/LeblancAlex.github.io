@@ -15,5 +15,5 @@ Wokwi simule un Arduino, un ESP32 ou un Raspberry Pi Pico dans le navigateur, av
 
 ## Par où commencer
 
-- Ouvrez un exemple sur wokwi.com et modifiez le code.
+- Ouvrir un exemple sur wokwi.com et modifier le code.
 - L'extension Wokwi pour VS Code simule le code d'un projet PlatformIO.

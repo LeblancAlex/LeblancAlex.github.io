@@ -19,12 +19,12 @@ Il s'utilise dans le terminal ou dans VS Code avec l'extension officielle.
 
 ## Pour commencer
 
-1. Prenez un abonnement Claude (Pro ou plus) ou ouvrez un compte API chez Anthropic.
-2. Installez l'extension Claude Code dans VS Code, ou l'outil en ligne de commande (instructions sur code.claude.com).
-3. Ouvrez le dossier du projet et décrivez ce que vous voulez faire. En mode plan, il présente son plan et attend votre accord avant de modifier les fichiers.
-4. Ajoutez à la racine du projet un fichier `CLAUDE.md` avec les consignes à suivre : langage, conventions, commandes de test.
+1. Prendre un abonnement Claude (Pro ou plus) ou ouvrir un compte API chez Anthropic.
+2. Installer l'extension Claude Code dans VS Code, ou l'outil en ligne de commande (instructions sur code.claude.com).
+3. Ouvrir le dossier du projet et décrire ce qu'on veut faire. En mode plan, il présente son plan et attend qu'on l'approuve avant de modifier les fichiers.
+4. Ajouter à la racine du projet un fichier `CLAUDE.md` avec les consignes à suivre : langage, conventions, commandes de test.
 
 ## Bon à savoir
 
-- Faites des commits souvent : il est alors facile d'annuler une modification.
-- Relisez les modifications proposées. Vous devez pouvoir expliquer le code remis.
+- Faire des commits souvent : il est alors facile d'annuler une modification.
+- Relire les modifications proposées. Il faut pouvoir expliquer le code remis.

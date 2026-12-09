@@ -17,5 +17,5 @@ Scott Bezek a conçu un afficheur à palettes libre et l'a documenté en entier 
 
 ## Par où commencer
 
-- Lisez le README et la documentation du dépôt avant d'acheter du matériel.
-- Construisez un seul module avant d'en faire plusieurs.
+- Lire le README et la documentation du dépôt avant d'acheter du matériel.
+- Construire un seul module avant d'en faire plusieurs.

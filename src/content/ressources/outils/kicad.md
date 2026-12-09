@@ -18,10 +18,10 @@ Un circuit imprimé remplace les fils d'une plaque d'essai par un montage qui ne
 
 ## Pour commencer
 
-1. Installez KiCad (kicad.org).
-2. Suivez le guide « Getting Started » de la documentation officielle.
-3. Commencez par un petit circuit, par exemple une carte qui reçoit un ESP32 et quelques connecteurs.
+1. Installer KiCad (kicad.org).
+2. Suivre le guide « Getting Started » de la documentation officielle.
+3. Commencer par un petit circuit, par exemple une carte qui reçoit un ESP32 et quelques connecteurs.
 
 ## Bon à savoir
 
-- Faites vérifier le schéma avant de commander les cartes. Une erreur coûte une nouvelle commande et quelques semaines d'attente.
+- Faire vérifier le schéma avant de commander les cartes. Une erreur coûte une nouvelle commande et quelques semaines d'attente.

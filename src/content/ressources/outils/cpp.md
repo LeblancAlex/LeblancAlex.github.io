@@ -17,10 +17,10 @@ Le code Arduino est du C++ avec quelques fonctions simplifiées : `setup()`, `lo
 
 ## Pour commencer
 
-1. Pour un microcontrôleur, commencez avec l'IDE Arduino ou PlatformIO.
-2. Pour un ordinateur, installez un compilateur (GCC, Clang, ou Visual Studio sous Windows) et l'extension C/C++ dans VS Code.
+1. Pour un microcontrôleur, commencer avec l'IDE Arduino ou PlatformIO.
+2. Pour un ordinateur, installer un compilateur (GCC, Clang, ou Visual Studio sous Windows) et l'extension C/C++ dans VS Code.
 3. learncpp.com a un cours gratuit, en anglais.
 
 ## Bon à savoir
 
-- Les erreurs de mémoire (pointeurs invalides, dépassements de tableau) sont fréquentes en C++. Demandez à l'agent d'expliquer le code qui manipule des pointeurs.
+- Les erreurs de mémoire (pointeurs invalides, dépassements de tableau) sont fréquentes en C++. Demander à l'agent d'expliquer le code qui manipule des pointeurs.

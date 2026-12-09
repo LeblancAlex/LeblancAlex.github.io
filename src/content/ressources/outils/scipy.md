@@ -18,10 +18,10 @@ En laboratoire, `curve_fit` sert souvent à ajuster un modèle aux mesures et à
 
 ## Pour commencer
 
-1. Installez-le avec `pip install scipy`.
-2. Essayez `solve_ivp` sur un problème connu, comme un pendule ou une chute avec frottement.
+1. L'installer avec `pip install scipy`.
+2. Essayer `solve_ivp` sur un problème connu, comme un pendule ou une chute avec frottement.
 3. Le guide de l'utilisateur sur scipy.org a un exemple pour chaque module.
 
 ## Bon à savoir
 
-- Vérifiez une méthode numérique sur un cas dont vous connaissez la réponse exacte avant de l'utiliser sur vos données.
+- Vérifier une méthode numérique sur un cas dont on connaît la réponse exacte avant de l'utiliser sur ses propres données.

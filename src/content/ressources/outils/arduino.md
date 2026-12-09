@@ -18,11 +18,11 @@ Il existe une bibliothèque pour presque chaque capteur, et des milliers de tuto
 
 ## Pour commencer
 
-1. Installez l'IDE Arduino (arduino.cc) ou l'extension PlatformIO dans VS Code.
-2. Branchez la carte, ouvrez l'exemple Blink (Fichier > Exemples > Basics) et téléversez-le : la DEL de la carte clignote.
-3. Ajoutez un capteur à la fois, et testez-le avant de passer au suivant.
+1. Installer l'IDE Arduino (arduino.cc) ou l'extension PlatformIO dans VS Code.
+2. Brancher la carte, ouvrir l'exemple Blink (Fichier > Exemples > Basics) et le téléverser : la DEL de la carte clignote.
+3. Ajouter un capteur à la fois, et le tester avant de passer au suivant.
 
 ## Bon à savoir
 
-- Selon le modèle, une carte fonctionne en 5 V ou en 3,3 V. Vérifiez avant de brancher un capteur.
+- Selon le modèle, une carte fonctionne en 5 V ou en 3,3 V. Vérifier avant de brancher un capteur.
 - Wokwi simule un montage Arduino dans le navigateur.

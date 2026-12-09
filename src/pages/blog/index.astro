@@ -8,12 +8,12 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<Base title="Blogue" description="Les billets d'Alexandre Leblanc.">
+<Base title="Blogue" description="Les articles d'Alexandre Leblanc.">
 	<header class="page-header container">
 		<p class="path" data-stagger-in style="--stagger: 0"><span class="prompt">~</span>/blog/</p>
 		<h1 data-stagger-in style="--stagger: 1">Blogue</h1>
 		<p class="lead" data-stagger-in style="--stagger: 2">
-			{posts.length === 0 ? 'Aucun billet pour le moment.' : `${posts.length} billet${posts.length > 1 ? 's' : ''}.`}
+			{posts.length === 0 ? 'Aucun article pour le moment.' : `${posts.length} article${posts.length > 1 ? 's' : ''}.`}
 		</p>
 	</header>
 

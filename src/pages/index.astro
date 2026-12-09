@@ -22,7 +22,7 @@ const latest = posts[0];
 const wide = blockSize([SITE.name]);
 const narrow = blockSize(narrowLines(SITE.name));
 
-// Résumé du guide de ressources.
+// Résumé de la page Ressources.
 const { groupes, total } = await getCatalogue();
 const idees = await getIdees();
 const categories = groupes
@@ -54,11 +54,11 @@ const categories = groupes
 			</div>
 			<div class="hero-text" data-pf-quiet>
 				<h1 data-stagger-in style="--stagger: 1">
-					<span class="sr-only">{SITE.name} : </span>Maîtrise en physique, enseignant au cégep
+					<span class="sr-only">{SITE.name} : </span>Enseignant au cégep
 				</h1>
 				<p data-stagger-in style="--stagger: 2">
-					Mon guide s'adresse aux étudiants en Sciences de la nature. Il présente des outils, des sites et des idées de
-					projets à réaliser avec un agent de programmation.
+					Sur ce site, je partage tout ce qui m'intéresse, en particulier les outils et les ressources que j'utilise, pour
+					que d'autres puissent apprendre à s'en servir.
 				</p>
 				<a href="/ressources/" class="btn btn-primary cta" data-stagger-in style="--stagger: 3">
 					<Icon name="book" size={16} />
@@ -106,12 +106,11 @@ const categories = groupes
 			<div class="section-head">
 				<div>
 					<p class="path"><span class="prompt">~</span>/ressources/</p>
-					<h2 data-typed>L'IA comme partenaire de projet</h2>
+					<h2 data-typed>Outils et ressources</h2>
 				</div>
 				<p>
-					Le guide compte {total('outils')} outils, {total('sites')} sites, {idees.length} idées de projets à réaliser avec un
-					agent de programmation et une liste de livres, de films et de séries. Il s'adresse aux étudiants en Sciences de
-					la nature.
+					La page compte {total('outils')} outils, {total('sites')} sites, {idees.length} idées de projets et une liste de
+					livres, de films et de séries.
 				</p>
 			</div>
 
@@ -159,7 +158,7 @@ const categories = groupes
 			</div>
 
 			<a href="/ressources/" class="btn btn-primary reveal">
-				Ouvrir le guide
+				Voir les ressources
 				<Icon name="arrow" size={16} />
 			</a>
 		</div>
@@ -188,10 +187,10 @@ const categories = groupes
 						<p class="path">
 							<span class="prompt">~</span>/blog/
 						</p>
-						<h2 data-typed>Derniers billets</h2>
+						<h2 data-typed>Derniers articles</h2>
 					</div>
 					<a href="/blog/" class="link-arrow">
-						Tous les billets <Icon name="arrow" />
+						Tous les articles <Icon name="arrow" />
 					</a>
 				</div>
 				<PostList posts={posts.slice(0, 3)} />
@@ -295,10 +294,24 @@ const categories = groupes
 	.hero-text::before {
 		content: '';
 		position: absolute;
-		inset: 0 -5rem -2.5rem;
+		inset: -2rem -8rem -4rem;
 		z-index: -1;
-		background: radial-gradient(closest-side, var(--bg-deep) 55%, transparent);
+		/* Voile très léger, sans bord visible : le dégradé s'efface progressivement. */
+		background: radial-gradient(
+			closest-side,
+			color-mix(in oklab, var(--bg) 55%, transparent),
+			color-mix(in oklab, var(--bg) 25%, transparent) 60%,
+			transparent
+		);
 		pointer-events: none;
+	}
+
+	/* Halo de la couleur du fond autour des lettres, pour la lisibilité. */
+	.hero-text h1,
+	.hero-text p {
+		text-shadow:
+			0 0 10px var(--bg),
+			0 0 18px var(--bg);
 	}
 
 	.hero h1 {

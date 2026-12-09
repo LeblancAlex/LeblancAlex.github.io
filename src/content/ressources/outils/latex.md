@@ -18,9 +18,9 @@ Beaucoup de revues et d'universités fournissent des modèles LaTeX pour les art
 
 ## Pour commencer
 
-1. Créez un compte sur Overleaf (overleaf.com) pour écrire en ligne, sans installation.
-2. Ou installez une distribution (TeX Live, MiKTeX ou MacTeX) et l'extension LaTeX Workshop dans VS Code.
-3. Partez d'un modèle.
+1. Créer un compte sur Overleaf (overleaf.com) pour écrire en ligne, sans installation.
+2. Ou installer une distribution (TeX Live, MiKTeX ou MacTeX) et l'extension LaTeX Workshop dans VS Code.
+3. Partir d'un modèle.
 
 ## Bon à savoir
 

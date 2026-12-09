@@ -15,5 +15,5 @@ Printables est le site de modèles 3D de Prusa Research. On y trouve des pièces
 
 ## Par où commencer
 
-- Cherchez la pièce dont vous avez besoin (support, boîtier, engrenage) avant de la dessiner vous-même.
-- Vérifiez la licence du modèle si vous comptez le publier ou le vendre.
+- Chercher la pièce voulue (support, boîtier, engrenage) avant de la dessiner soi-même.
+- Vérifier la licence du modèle avant de le publier ou de le vendre.

@@ -17,9 +17,9 @@ ressources:
 
 ## Étapes suggérées
 
-1. Mesurez la courbe courant-tension du panneau avec des résistances de différentes valeurs, puis tracez-la avec Python et Matplotlib.
-2. Choisissez le stockage (supercondensateur ou petite pile) et un circuit de charge protégé.
-3. Faites tourner les deux moteurs avec le pilote et l'ESP32, sans le panneau.
-4. Ajoutez la commande par Bluetooth à partir du cellulaire.
-5. Concevez le châssis dans Onshape et imprimez-le.
-6. Calculez l'autonomie prévue, puis comparez-la à la distance réellement parcourue.
+1. Mesurer la courbe courant-tension du panneau avec des résistances de différentes valeurs, puis la tracer avec Python et Matplotlib.
+2. Choisir le stockage (supercondensateur ou petite pile) et un circuit de charge protégé.
+3. Faire tourner les deux moteurs avec le pilote et l'ESP32, sans le panneau.
+4. Ajouter la commande par Bluetooth à partir du cellulaire.
+5. Concevoir le châssis dans Onshape et l'imprimer.
+6. Calculer l'autonomie prévue, puis la comparer à la distance réellement parcourue.

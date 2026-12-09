@@ -15,5 +15,5 @@ Stockfish est un moteur d'échecs libre, l'un des plus forts au monde. Il reçoi
 
 ## Par où commencer
 
-- Installez Stockfish sur un Raspberry Pi (`sudo apt install stockfish`) et testez-le avec `python-chess`.
-- Baissez sa force avec l'option « Skill Level » pour qu'il soit possible de le battre.
+- Installer Stockfish sur un Raspberry Pi (`sudo apt install stockfish`) et le tester avec `python-chess`.
+- Baisser sa force avec l'option « Skill Level » pour qu'il soit possible de le battre.

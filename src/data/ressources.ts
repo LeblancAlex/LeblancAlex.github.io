@@ -37,6 +37,8 @@ export const categories: Categorie[] = [
 	{ id: 'conception-3d', titre: 'Conception 3D', teinte: 130, section: 'outils' },
 	{ id: 'image-video', titre: 'Image et vidéo', teinte: 350, section: 'outils' },
 	{ id: 'confidentialite', titre: 'Confidentialité et sécurité', teinte: 250, section: 'outils' },
+	{ id: 'utilitaires', titre: 'Utilitaires', teinte: 70, section: 'outils' },
+	{ id: 'divertissement', titre: 'Divertissement', teinte: 310, section: 'outils' },
 
 	{ id: 'tutoriels', titre: 'Tutoriels et inspiration', teinte: 25, section: 'sites' },
 	{ id: 'apprendre', titre: "Apprendre et s'exercer", teinte: 200, section: 'sites' },

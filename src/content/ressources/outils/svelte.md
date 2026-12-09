@@ -18,9 +18,9 @@ SvelteKit ajoute les pages, la navigation et le rendu côté serveur pour faire 
 
 ## Pour commencer
 
-1. Installez Node.js.
-2. Faites le tutoriel interactif de svelte.dev, dans le navigateur.
-3. Créez un projet avec `npx sv create mon-site`.
+1. Installer Node.js.
+2. Faire le tutoriel interactif de svelte.dev, dans le navigateur.
+3. Créer un projet avec `npx sv create mon-site`.
 
 ## Bon à savoir
 

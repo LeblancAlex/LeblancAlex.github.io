@@ -18,9 +18,9 @@ Il a des ateliers pour la conception de pièces, les assemblages, l'architecture
 
 ## Pour commencer
 
-1. Installez FreeCAD (freecad.org). La version 1.0 est sortie en novembre 2024.
-2. Utilisez l'atelier Part Design pour une première pièce.
-3. Suivez un tutoriel récent : l'interface a beaucoup changé d'une version à l'autre.
+1. Installer FreeCAD (freecad.org). La version 1.0 est sortie en novembre 2024.
+2. Utiliser l'atelier Part Design pour une première pièce.
+3. Suivre un tutoriel récent : l'interface a beaucoup changé d'une version à l'autre.
 
 ## Bon à savoir
 

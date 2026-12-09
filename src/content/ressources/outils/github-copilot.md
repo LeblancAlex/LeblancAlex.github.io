@@ -19,12 +19,12 @@ Selon le forfait, on peut choisir le modèle d'IA utilisé (modèles d'OpenAI, d
 
 ## Pour commencer
 
-1. Demandez l'accès étudiant sur education.github.com.
-2. Dans VS Code, installez ou activez GitHub Copilot et connectez-vous avec votre compte GitHub.
-3. Ouvrez le panneau de discussion et choisissez le mode Agent pour lui confier une tâche.
-4. Demandez d'abord un plan, relisez-le, puis laissez-le travailler par petites étapes.
+1. Demander l'accès étudiant sur education.github.com.
+2. Dans VS Code, installer ou activer GitHub Copilot et se connecter avec son compte GitHub.
+3. Ouvrir le panneau de discussion et choisir le mode Agent pour lui confier une tâche.
+4. Demander d'abord un plan, le relire, puis le laisser travailler par petites étapes.
 
 ## Bon à savoir
 
-- Les conditions d'accès et les limites d'utilisation changent souvent. Vérifiez la page officielle.
-- Relisez chaque modification avant de l'accepter.
+- Les conditions d'accès et les limites d'utilisation changent souvent. Vérifier la page officielle.
+- Relire chaque modification avant de l'accepter.

@@ -16,11 +16,11 @@ Matplotlib trace des graphiques en Python : courbes, nuages de points, histogram
 
 ## Pour commencer
 
-1. Installez-la avec `pip install matplotlib`.
-2. Tracez une courbe : `import matplotlib.pyplot as plt`, puis `plt.plot(x, y)` et `plt.show()`.
-3. Pour des mesures avec incertitudes, utilisez `plt.errorbar(x, y, yerr=dy, fmt="o")`.
+1. L'installer avec `pip install matplotlib`.
+2. Tracer une courbe : `import matplotlib.pyplot as plt`, puis `plt.plot(x, y)` et `plt.show()`.
+3. Pour des mesures avec incertitudes, utiliser `plt.errorbar(x, y, yerr=dy, fmt="o")`.
 4. La galerie de matplotlib.org montre des centaines d'exemples avec leur code.
 
 ## Bon à savoir
 
-- Nommez toujours les axes avec la grandeur et l'unité, par exemple `plt.xlabel("Temps (s)")`.
+- Toujours nommer les axes avec la grandeur et l'unité, par exemple `plt.xlabel("Temps (s)")`.

@@ -18,9 +18,9 @@ Dans un projet, on peut s'en servir pour faire un rendu du produit final ou une 
 
 ## Pour commencer
 
-1. Installez Blender (blender.org).
+1. Installer Blender (blender.org).
 2. Beaucoup de gens commencent par le tutoriel du beignet (« donut ») de Blender Guru, sur YouTube.
-3. Apprenez les raccourcis de base : G pour déplacer, R pour tourner, S pour redimensionner.
+3. Apprendre les raccourcis de base : G pour déplacer, R pour tourner, S pour redimensionner.
 
 ## Bon à savoir
 

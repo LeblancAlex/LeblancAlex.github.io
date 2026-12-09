@@ -16,9 +16,9 @@ ressources:
 
 ## Étapes suggérées
 
-1. Installez Raspberry Pi OS et MagicMirror² sur le Raspberry Pi, avec un écran ordinaire.
-2. Ajoutez les modules de base (heure, météo, agenda), puis un module de transport en commun pour votre ville.
-3. Écrivez votre propre module en JavaScript, par exemple pour afficher votre horaire de cours.
-4. Branchez le détecteur de présence pour éteindre l'écran quand personne n'est là.
-5. Construisez le cadre en bois, avec des ouvertures pour la ventilation.
-6. Posez le miroir sans tain devant l'écran, puis mesurez la consommation électrique.
+1. Installer Raspberry Pi OS et MagicMirror² sur le Raspberry Pi, avec un écran ordinaire.
+2. Ajouter les modules de base (heure, météo, agenda), puis un module de transport en commun pour sa ville.
+3. Écrire son propre module en JavaScript, par exemple pour afficher son horaire de cours.
+4. Brancher le détecteur de présence pour éteindre l'écran quand personne n'est là.
+5. Construire le cadre en bois, avec des ouvertures pour la ventilation.
+6. Poser le miroir sans tain devant l'écran, puis mesurer la consommation électrique.

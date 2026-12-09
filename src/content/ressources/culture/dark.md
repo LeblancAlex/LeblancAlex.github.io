@@ -17,4 +17,4 @@ infos:
 
 ## Pourquoi la voir
 
-Dans la série, le temps forme une boucle : ce que les personnages font dans le passé a déjà eu lieu. La série pose ainsi la question du libre arbitre et des paradoxes temporels. L'intrigue est complexe. Regardez les épisodes dans l'ordre.
+Dans la série, le temps forme une boucle : ce que les personnages font dans le passé a déjà eu lieu. La série pose ainsi la question du libre arbitre et des paradoxes temporels. L'intrigue est complexe, il vaut mieux regarder les épisodes dans l'ordre.

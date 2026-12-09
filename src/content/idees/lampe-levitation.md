@@ -14,8 +14,8 @@ ressources:
 
 ## Étapes suggérées
 
-1. Mesurez le champ de l'aimant avec le capteur à effet Hall, à différentes distances.
-2. Commandez l'électroaimant avec le transistor de puissance, sans oublier la diode de roue libre qui protège le transistor.
-3. Programmez un régulateur PID sur le microcontrôleur.
-4. Enregistrez la position et la commande, puis tracez-les pour régler les gains P, I et D.
-5. En option, ajoutez la DEL alimentée sans fil par induction.
+1. Mesurer le champ de l'aimant avec le capteur à effet Hall, à différentes distances.
+2. Commander l'électroaimant avec le transistor de puissance, sans oublier la diode de roue libre qui protège le transistor.
+3. Programmer un régulateur PID sur le microcontrôleur.
+4. Enregistrer la position et la commande, puis les tracer pour régler les gains P, I et D.
+5. En option, ajouter la DEL alimentée sans fil par induction.

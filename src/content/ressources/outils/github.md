@@ -17,10 +17,10 @@ GitHub a aussi GitHub Pages pour publier un site web, GitHub Actions pour automa
 
 ## Pour commencer
 
-1. Créez un compte sur github.com.
-2. Demandez l'accès étudiant de GitHub Education avec votre adresse du cégep ou une preuve d'inscription.
-3. Créez un dépôt, puis reliez-le à votre projet : `git remote add origin <adresse du dépôt>` et `git push -u origin main`.
-4. Ajoutez un fichier `README.md` qui explique le projet, avec des photos ou des captures d'écran.
+1. Créer un compte sur github.com.
+2. Demander l'accès étudiant de GitHub Education avec son adresse du cégep ou une preuve d'inscription.
+3. Créer un dépôt, puis le relier au projet : `git remote add origin <adresse du dépôt>` et `git push -u origin main`.
+4. Ajouter un fichier `README.md` qui explique le projet, avec des photos ou des captures d'écran.
 
 ## Bon à savoir
 

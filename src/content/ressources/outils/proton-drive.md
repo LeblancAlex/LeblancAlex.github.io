@@ -13,14 +13,14 @@ infos:
 
 ## À quoi ça sert
 
-Proton Drive garde vos fichiers en ligne, chiffrés avant de quitter votre appareil. On peut les synchroniser entre l'ordinateur et le cellulaire, et partager un fichier ou un dossier avec un lien.
+Proton Drive garde les fichiers en ligne, chiffrés avant de quitter l'appareil. On peut les synchroniser entre l'ordinateur et le cellulaire, et partager un fichier ou un dossier avec un lien.
 
 ## Pour commencer
 
-1. Connectez-vous avec votre compte Proton sur drive.proton.me.
-2. Installez l'application de bureau pour synchroniser un dossier.
+1. Se connecter avec son compte Proton sur drive.proton.me.
+2. Installer l'application de bureau pour synchroniser un dossier.
 
 ## Bon à savoir
 
-- Gardez une deuxième copie de vos fichiers importants, sur un disque externe par exemple.
-- Pour le code, utilisez plutôt Git et GitHub.
+- Garder une deuxième copie des fichiers importants, sur un disque externe par exemple.
+- Pour le code, utiliser plutôt Git et GitHub.

@@ -68,7 +68,8 @@ for (let y = 0; y < ROWS; y++) {
 		opacity: var(--o);
 	}
 
-	:global([data-theme='clair']) rect {
+	:global([data-theme='clair']) rect,
+	:global([data-theme='dolomites']) rect {
 		fill: hsl(var(--h) 55% 45%);
 	}
 </style>

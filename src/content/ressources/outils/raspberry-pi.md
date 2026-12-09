@@ -18,11 +18,11 @@ On branche des capteurs et des moteurs sur ses broches GPIO, comme sur un Arduin
 
 ## Pour commencer
 
-1. Préparez la carte microSD avec Raspberry Pi Imager, qui installe Raspberry Pi OS.
-2. Dans Imager, configurez le Wi-Fi et SSH pour utiliser le Pi sans écran ni clavier.
-3. Connectez-vous depuis VS Code avec l'extension Remote - SSH pour écrire le code sur le Pi.
+1. Préparer la carte microSD avec Raspberry Pi Imager, qui installe Raspberry Pi OS.
+2. Dans Imager, configurer le Wi-Fi et SSH pour utiliser le Pi sans écran ni clavier.
+3. Se connecter depuis VS Code avec l'extension Remote - SSH pour écrire le code sur le Pi.
 
 ## Bon à savoir
 
 - Les broches GPIO fonctionnent en 3,3 V. Du 5 V sur une broche peut endommager le Pi.
-- Utilisez une alimentation adaptée au modèle. Une alimentation trop faible cause des plantages.
+- Utiliser une alimentation adaptée au modèle. Une alimentation trop faible cause des plantages.

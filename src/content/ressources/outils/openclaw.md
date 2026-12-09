@@ -1,7 +1,7 @@
 ---
 nom: "OpenClaw"
 categorie: agents
-description: "Assistant d'IA libre qui tourne sur votre ordinateur et se commande par une application de messagerie (WhatsApp, Telegram, etc.)."
+description: "Assistant d'IA libre qui tourne sur son propre ordinateur et se commande par une application de messagerie (WhatsApp, Telegram, etc.)."
 url: "https://openclaw.ai"
 ordre: 4
 infos:
@@ -19,11 +19,11 @@ Le projet s'est d'abord appelé Clawdbot, puis Moltbot. C'est l'un des dépôts 
 
 ## Pour commencer
 
-1. Lisez la documentation sur openclaw.ai avant d'installer.
-2. Installez-le sur une machine ou dans un compte séparé, pas sur l'ordinateur qui contient vos données personnelles.
-3. Reliez-le à un fournisseur de modèle d'IA, puis à une messagerie.
+1. Lire la documentation sur openclaw.ai avant d'installer.
+2. L'installer sur une machine ou dans un compte séparé, pas sur l'ordinateur qui contient ses données personnelles.
+3. Le relier à un fournisseur de modèle d'IA, puis à une messagerie.
 
 ## Bon à savoir
 
-- Un agent qui a accès à vos fichiers, à vos comptes et au terminal peut faire des dégâts s'il se trompe, ou s'il suit des instructions cachées dans un courriel ou une page web (injection de requête). Donnez-lui le moins d'accès possible.
-- Pour un projet de programmation dans VS Code, utilisez plutôt Claude Code, Codex ou Copilot.
+- Un agent qui a accès aux fichiers, aux comptes et au terminal peut faire des dégâts s'il se trompe, ou s'il suit des instructions cachées dans un courriel ou une page web (injection de requête). Il faut lui donner le moins d'accès possible.
+- Pour un projet de programmation dans VS Code, utiliser plutôt Claude Code, Codex ou Copilot.

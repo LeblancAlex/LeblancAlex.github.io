@@ -1,7 +1,7 @@
 ---
 nom: "VS Code"
 categorie: environnement
-description: "Éditeur de code gratuit où l'on écrit, exécute et débogue ses programmes avec l'aide d'un agent d'IA; tous les projets du guide commencent là."
+description: "Éditeur de code gratuit où l'on écrit, exécute et débogue ses programmes avec l'aide d'un agent d'IA; toutes les idées de projets du site commencent là."
 url: "https://code.visualstudio.com"
 ordre: 1
 infos:
@@ -18,10 +18,10 @@ C'est aussi là qu'on utilise les agents d'IA comme GitHub Copilot ou Claude Cod
 
 ## Pour commencer
 
-1. Téléchargez VS Code sur code.visualstudio.com.
-2. Ouvrez un dossier de projet (Fichier > Ouvrir le dossier). VS Code travaille par dossier, pas par fichier.
-3. Installez l'extension du langage que vous utilisez, par exemple l'extension Python de Microsoft.
-4. Ouvrez la palette de commandes avec Ctrl + Maj + P (Cmd + Maj + P sur Mac). Toutes les commandes s'y trouvent.
+1. Télécharger VS Code sur code.visualstudio.com.
+2. Ouvrir un dossier de projet (Fichier > Ouvrir le dossier). VS Code travaille par dossier, pas par fichier.
+3. Installer l'extension du langage utilisé, par exemple l'extension Python de Microsoft.
+4. Ouvrir la palette de commandes avec Ctrl + Maj + P (Cmd + Maj + P sur Mac). Toutes les commandes s'y trouvent.
 
 ## Bon à savoir
 

@@ -18,9 +18,9 @@ Le paquet DifferentialEquations.jl résout la plupart des types d'équations dif
 
 ## Pour commencer
 
-1. Installez Julia avec juliaup (instructions sur julialang.org).
-2. Installez l'extension Julia dans VS Code.
-3. Dans le REPL, tapez `]` pour ouvrir le gestionnaire de paquets, puis `add Plots`.
+1. Installer Julia avec juliaup (instructions sur julialang.org).
+2. Installer l'extension Julia dans VS Code.
+3. Dans le REPL, taper `]` pour ouvrir le gestionnaire de paquets, puis `add Plots`.
 4. Avec Pluto.jl, on écrit des cahiers interactifs qui se recalculent quand on change une valeur.
 
 ## Bon à savoir

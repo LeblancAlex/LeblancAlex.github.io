@@ -18,9 +18,9 @@ Une simulation en JavaScript se partage avec un simple lien, sans rien installer
 
 ## Pour commencer
 
-1. Ouvrez la console du navigateur (F12) et tapez `2 + 2`.
-2. Ajoutez une balise `<script>` à une page HTML.
-3. Pour les graphiques et les simulations, regardez les bibliothèques p5.js, Chart.js ou Three.js (3D).
+1. Ouvrir la console du navigateur (F12) et taper `2 + 2`.
+2. Ajouter une balise `<script>` à une page HTML.
+3. Pour les graphiques et les simulations, regarder les bibliothèques p5.js, Chart.js ou Three.js (3D).
 
 ## Bon à savoir
 

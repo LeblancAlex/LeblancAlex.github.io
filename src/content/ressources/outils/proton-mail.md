@@ -19,11 +19,11 @@ Proton est une entreprise suisse fondée en 2014 par des scientifiques qui s'ét
 
 ## Pour commencer
 
-1. Créez un compte gratuit sur proton.me/mail.
-2. Installez l'application mobile pour recevoir vos courriels sur votre cellulaire.
-3. Activez l'authentification à deux facteurs et une méthode de récupération dans les paramètres.
+1. Créer un compte gratuit sur proton.me/mail.
+2. Installer l'application mobile pour recevoir ses courriels sur le cellulaire.
+3. Activer l'authentification à deux facteurs et une méthode de récupération dans les paramètres.
 
 ## Bon à savoir
 
 - Le forfait gratuit a des limites (stockage, nombre d'adresses).
-- Si vous réinitialisez votre mot de passe sans méthode de récupération, vous ne pourrez plus lire vos anciens messages, puisqu'ils sont chiffrés.
+- Si on réinitialise son mot de passe sans méthode de récupération, on ne peut plus lire les anciens messages, puisqu'ils sont chiffrés.

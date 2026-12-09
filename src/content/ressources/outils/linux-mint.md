@@ -18,9 +18,9 @@ Linux Mint est une distribution Linux créée en 2006 par Clément Lefebvre. Ell
 
 ## Pour commencer
 
-1. Téléchargez l'image ISO de l'édition Cinnamon sur linuxmint.com et copiez-la sur une clé USB avec Balena Etcher ou Ventoy.
-2. Démarrez l'ordinateur sur la clé pour essayer Linux Mint sans rien installer.
-3. Installez des logiciels avec le Gestionnaire de logiciels et faites les mises à jour avec le Gestionnaire de mises à jour.
+1. Télécharger l'image ISO de l'édition Cinnamon sur linuxmint.com et la copier sur une clé USB avec Balena Etcher ou Ventoy.
+2. Démarrer l'ordinateur sur la clé pour essayer Linux Mint sans rien installer.
+3. Installer des logiciels avec le Gestionnaire de logiciels et faire les mises à jour avec le Gestionnaire de mises à jour.
 
 ## Bon à savoir
 

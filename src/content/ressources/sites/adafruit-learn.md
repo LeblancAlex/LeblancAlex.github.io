@@ -16,5 +16,5 @@ Le site d'apprentissage d'Adafruit compte des milliers de guides : un guide pour
 
 ## Par où commencer
 
-- Cherchez le nom de votre capteur. Le guide explique le branchement et donne un exemple de code.
+- Chercher le nom du capteur. Le guide explique le branchement et donne un exemple de code.
 - Les guides de base, comme « Adafruit Guide to Excellent Soldering » pour apprendre à souder.

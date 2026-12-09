@@ -17,4 +17,4 @@ Dans certains langages (Python, Julia, Rust, etc.), un parcours d'apprentissage 
 
 ## Par où commencer
 
-- Choisissez un langage et faites les exercices dans l'ordre proposé.
+- Choisir un langage et faire les exercices dans l'ordre proposé.
