@@ -16,20 +16,23 @@ const blog = defineCollection({
 
 const projets = defineCollection({
 	loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
-	schema: z.object({
-		title: z.string(),
-		description: z.string(),
-		date: z.coerce.date(),
-		tags: z.array(z.string()).default([]),
-		// Lien principal de la carte (site, démo, page interne).
-		link: z.string().optional(),
-		// Dépôt GitHub, s'il y en a un.
-		repo: z.url().optional(),
-		featured: z.boolean().default(false),
-		draft: z.boolean().default(false),
-		// Teinte (0 à 360) de l'image générée de la carte.
-		hue: z.number().min(0).max(360).default(25),
-	}),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			description: z.string(),
+			date: z.coerce.date(),
+			tags: z.array(z.string()).default([]),
+			// Lien principal de la carte (site, démo, page interne).
+			link: z.string().optional(),
+			// Dépôt GitHub, s'il y en a un.
+			repo: z.url().optional(),
+			featured: z.boolean().default(false),
+			draft: z.boolean().default(false),
+			// Teinte (0 à 360) de l'image générée de la carte, quand il n'y a pas d'image.
+			hue: z.number().min(0).max(360).default(25),
+			// Image de la carte (capture d'écran, aperçu), chemin relatif au fichier Markdown.
+			cover: image().optional(),
+		}),
 });
 
 // Fiches de la page Ressources : un fichier par outil, site, livre, film ou série.

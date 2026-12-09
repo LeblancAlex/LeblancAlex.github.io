@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import PixelCover from './PixelCover.astro';
 import Icon from './Icon.astro';
 
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, description, tags, link, repo, hue } = project.data;
+const { title, description, tags, link, repo, hue, cover } = project.data;
 const href = link ?? repo;
 const external = href?.startsWith('http');
 const Tag = href ? 'a' : 'article';
@@ -20,7 +21,15 @@ const Tag = href ? 'a' : 'article';
 	target={external ? '_blank' : undefined}
 	rel={external ? 'noopener' : undefined}
 >
-	<PixelCover seed={project.id} hue={hue} />
+	{
+		cover ? (
+			<div class="cover">
+				<Image src={cover} alt="" widths={[480, 800, 1200]} sizes="(max-width: 700px) 100vw, 420px" />
+			</div>
+		) : (
+			<PixelCover seed={project.id} hue={hue} />
+		)
+	}
 	<div class="body">
 		<h3>
 			{title}
@@ -39,6 +48,33 @@ const Tag = href ? 'a' : 'article';
 		gap: 0;
 		overflow: hidden;
 		height: 100%;
+	}
+
+	/* Image de la carte : même proportion pour toutes les cartes. */
+	.cover {
+		aspect-ratio: 2 / 1;
+		overflow: hidden;
+		border-bottom: 1px solid var(--border-subtle);
+		background: var(--surface-2);
+	}
+
+	.cover :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+		transition: transform 0.5s var(--ease-out);
+	}
+
+	.project-card:hover .cover :global(img) {
+		transform: scale(1.03);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-card:hover .cover :global(img) {
+			transform: none;
+		}
 	}
 
 	.body {

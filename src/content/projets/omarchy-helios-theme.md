@@ -5,4 +5,5 @@ date: 2026-05-28
 tags: [Omarchy, Thème, Linux]
 repo: https://github.com/LeblancAlex/omarchy-helios-theme
 hue: 40
+cover: ../../assets/projets/omarchy-helios-theme.jpg
 ---

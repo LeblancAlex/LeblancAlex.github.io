@@ -5,4 +5,5 @@ date: 2026-12-07
 tags: [Astro, GitHub Pages]
 repo: https://github.com/LeblancAlex/LeblancAlex.github.io
 hue: 140
+cover: ../../assets/projets/ce-site.jpg
 ---

@@ -6,4 +6,5 @@ tags: [Omarchy, Thème, Linux]
 repo: https://github.com/LeblancAlex/omarchy-dolomites-theme
 featured: true
 hue: 205
+cover: ../../assets/projets/omarchy-dolomites-theme.jpg
 ---

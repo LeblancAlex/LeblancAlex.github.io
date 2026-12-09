@@ -6,4 +6,5 @@ tags: [Typst, Touying]
 repo: https://github.com/LeblancAlex/typst-slides-template
 featured: true
 hue: 190
+cover: ../../assets/projets/typst-slides-template.jpg
 ---

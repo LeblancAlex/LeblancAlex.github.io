@@ -6,4 +6,5 @@ tags: [Guide, Éducation, IA]
 link: /ressources/
 featured: true
 hue: 95
+cover: ../../assets/projets/guide-ia.jpg
 ---
