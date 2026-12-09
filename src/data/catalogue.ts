@@ -30,16 +30,21 @@ export type Idee = {
 };
 
 const rang = new Map(categories.map((c, i) => [c.id, i]));
+const comparerParOrdre = (a: Ressource, b: Ressource) =>
+	a.entry.data.ordre - b.entry.data.ordre || a.nom.localeCompare(b.nom, 'fr');
 
 export async function getRessources(): Promise<Ressource[]> {
 	const entries = await getCollection('ressources');
 	return entries
 		.map((entry) => {
 			const [section, slug] = entry.id.split('/') as [SectionId, string];
-			const cat = categories.find((c) => c.id === entry.data.categorie);
-			if (!cat) throw new Error(`Catégorie inconnue « ${entry.data.categorie} » dans ${entry.id}`);
-			if (cat.section !== section)
-				throw new Error(`${entry.id} : la catégorie « ${cat.id} » appartient à la section « ${cat.section} »`);
+			const [cat] = [entry.data.categorie, ...entry.data.categoriesSecondaires].map((id) => {
+				const categorie = categories.find((c) => c.id === id);
+				if (!categorie) throw new Error(`Catégorie inconnue « ${id} » dans ${entry.id}`);
+				if (categorie.section !== section)
+					throw new Error(`${entry.id} : la catégorie « ${id} » appartient à la section « ${categorie.section} »`);
+				return categorie;
+			});
 			return {
 				entry,
 				id: entry.id,
@@ -56,18 +61,19 @@ export async function getRessources(): Promise<Ressource[]> {
 				vt: `logo-${section}-${slug}`,
 			};
 		})
-		.sort(
-			(a, b) =>
-				rang.get(a.cat.id)! - rang.get(b.cat.id)! ||
-				a.entry.data.ordre - b.entry.data.ordre ||
-				a.nom.localeCompare(b.nom, 'fr'),
-		);
+		.sort((a, b) => rang.get(a.cat.id)! - rang.get(b.cat.id)! || comparerParOrdre(a, b));
 }
 
 /** Les catégories avec leurs fiches, dans l'ordre de la page. */
 export async function getCatalogue() {
 	const ressources = await getRessources();
-	const groupes = categories.map((cat) => ({ ...cat, items: ressources.filter((r) => r.cat.id === cat.id) }));
+	const groupes = categories.map((cat) => ({
+		...cat,
+		items: ressources
+			.filter((r) => r.cat.id === cat.id || r.entry.data.categoriesSecondaires.includes(cat.id))
+			.sort(comparerParOrdre)
+			.map((r) => (r.cat.id === cat.id ? r : { ...r, cat, vt: `catalogue-${cat.id}-${r.vt}` })),
+	}));
 	const total = (section: SectionId) => ressources.filter((r) => r.section === section).length;
 	return { ressources, groupes, total };
 }

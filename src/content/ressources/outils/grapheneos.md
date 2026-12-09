@@ -1,6 +1,7 @@
 ---
 nom: "GrapheneOS"
 categorie: systeme
+categoriesSecondaires: [confidentialite]
 description: "Système d'exploitation mobile libre basé sur Android, conçu pour renforcer la confidentialité et la sécurité."
 url: "https://grapheneos.org/"
 ordre: 5

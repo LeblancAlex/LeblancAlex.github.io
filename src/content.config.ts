@@ -43,6 +43,8 @@ const ressources = defineCollection({
 		nom: z.string(),
 		// Identifiant d'une catégorie de src/data/ressources.ts.
 		categorie: z.string(),
+		// Autres catégories de la même section dans lesquelles afficher la fiche.
+		categoriesSecondaires: z.array(z.string()).default([]),
 		// Texte court affiché sur la carte.
 		description: z.string(),
 		url: z.url(),
