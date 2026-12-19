@@ -74,12 +74,12 @@
 		let palette = readPalette();
 		const pointer = { x: -Infinity, y: -Infinity };
 		const ripples: { x: number; y: number; start: number; click: boolean }[] = [];
-		// Sources ponctuelles du pointeur : même longueur d'onde et même horloge,
-		// donc cohérentes entre elles. Durée = émission + temps de parcours.
-		const rippleWavelength = 58; // en pixels CSS
-		const rippleSpeed = 190; // en pixels CSS par seconde
-		const rippleEmission = 1.1; // constante de décroissance de la source, en s
-		const rippleDuration = 4200;
+		// Un clic lance une seule onde circulaire, comme une goutte d'eau : un
+		// paquet d'onde court (une crête) qui s'éloigne à vitesse constante.
+		const rippleWavelength = 70; // en pixels CSS
+		const rippleSpeed = 200; // en pixels CSS par seconde
+		const rippleWidth = 0.42 * rippleWavelength; // largeur du paquet
+		const rippleDuration = 3400;
 
 		// Même longueur d'onde pour les trois sources et l'onde plane de référence.
 		// On agrandit les franges à l'échelle de l'écran. Les phases relatives
@@ -200,14 +200,15 @@
 			// Le clic produit une onde plus marquée que le survol.
 			while (ripples.length && now - ripples[0].start >= rippleDuration) ripples.shift();
 			const kr = (2 * Math.PI) / rippleWavelength;
-			const omega = kr * rippleSpeed;
-			const clock = (now - t0) / 1000;
-			const fronts = ripples.map(({ x, y, start, click }) => ({
-				x,
-				y,
-				age: Math.max(0, now - start) / 1000,
-				amp: click ? 1.6 : 0.9,
-			}));
+			const fronts = ripples.map(({ x, y, start }) => {
+				const age = Math.max(0, now - start);
+				return {
+					x,
+					y,
+					radius: rippleSpeed * (age / 1000),
+					amp: 2.6 * (1 - age / rippleDuration) ** 2,
+				};
+			});
 
 			// Champ scalaire complexe dans le plan d'observation. L'amplitude de
 			// chaque onde sphérique décroît en 1/r. L'intensité est |Σ E|².
@@ -224,20 +225,18 @@
 					imaginary += amplitude * Math.sin(phase);
 				}
 
-				// Ondes du pointeur : champ retardé E = a(t - d/c) e^{i(kd - ωt)} / √d.
-				// Elles s'ajoutent au même champ complexe, donc deux cercles qui se
-				// croisent donnent des franges fixes (hyperboles) là où ils se recouvrent.
+				// Onde du clic : E = a e^{-u²/2σ²} e^{iku} / √d, avec u = d - ct.
+				// Elle s'ajoute au même champ complexe que le fond : elle interfère
+				// avec les franges du fond et avec les autres cercles qu'elle croise.
 				for (const front of fronts) {
 					const dx = x - front.x;
 					const dy = y - front.y;
 					const d = Math.sqrt(dx * dx + dy * dy) / dpr;
-					const emitted = front.age - d / rippleSpeed;
-					if (emitted <= 0 || emitted > 4 * rippleEmission) continue;
-					const onset = Math.min(1, emitted / 0.12);
-					const a = (front.amp * onset * Math.exp(-emitted / rippleEmission)) / Math.sqrt(1 + d / rippleWavelength);
-					const phase = kr * d - omega * clock;
-					real += a * Math.cos(phase);
-					imaginary += a * Math.sin(phase);
+					const u = d - front.radius;
+					if (Math.abs(u) > 3 * rippleWidth) continue;
+					const a = (front.amp * Math.exp(-(u * u) / (2 * rippleWidth * rippleWidth))) / Math.sqrt(1 + d / rippleWavelength);
+					real += a * Math.cos(kr * u);
+					imaginary += a * Math.sin(kr * u);
 				}
 				return (real * real + imaginary * imaginary) / peakIntensity;
 			}
@@ -327,14 +326,8 @@
 				draw(now);
 				return;
 			}
-			const last = ripples.at(-1);
-			if (last) {
-				const age = now - last.start;
-				const distance = Math.hypot(x - last.x, y - last.y) / dpr;
-				if (!click && (age < 1000 || distance < 100)) return;
-				// Un clic juste après le survol renforce la même onde.
-				if (click && !last.click && age < 120 && distance < 24) ripples.pop();
-			}
+			// Seul le clic crée une onde. Le survol éclaire seulement le nom.
+			if (!click) return;
 			ripples.push({ x, y, start: now, click });
 			if (ripples.length > 6) ripples.shift();
 		};
