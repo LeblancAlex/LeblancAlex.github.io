@@ -15,47 +15,6 @@ import { ARTICLES, BIO, EMAIL_ENCODED, INTERETS, LINKS, MEMOIRE, SCHOLAR, SITE, 
 			<div class="prose bio">
 				{BIO.map((p) => <p class="reveal" set:html={p} />)}
 			</div>
-
-			<section class="articles">
-				<div class="articles-head reveal">
-					<h2>Mémoire</h2>
-				</div>
-				<a href={MEMOIRE.href} target="_blank" rel="noopener" class="article reveal">
-					<p class="revue">
-						{MEMOIRE.universite} · {MEMOIRE.annee}
-					</p>
-					<h3>{MEMOIRE.titre}</h3>
-					<p class="auteurs">Direction : {MEMOIRE.direction}</p>
-					<p class="meta">
-						<span>hdl:{MEMOIRE.hdl}</span>
-						<Icon name="external" size={14} />
-					</p>
-				</a>
-			</section>
-
-			<section class="articles">
-				<div class="articles-head reveal">
-					<h2>Articles</h2>
-					<a href={SCHOLAR} target="_blank" rel="noopener" class="scholar">
-						Google Scholar <Icon name="external" size={14} />
-					</a>
-				</div>
-				{
-					ARTICLES.map((a) => (
-						<a href={`https://doi.org/${a.doi}`} target="_blank" rel="noopener" class="article reveal">
-							<p class="revue">
-								{a.revue} · {a.annee}
-							</p>
-							<h3 lang="en">{a.titre}</h3>
-							<p class="auteurs">{a.auteurs}</p>
-							<p class="meta">
-								<span>doi:{a.doi}</span>
-								<Icon name="external" size={14} />
-							</p>
-						</a>
-					))
-				}
-			</section>
 		</div>
 
 		<aside class="side">
@@ -109,6 +68,49 @@ import { ARTICLES, BIO, EMAIL_ENCODED, INTERETS, LINKS, MEMOIRE, SCHOLAR, SITE, 
 			</div>
 		</aside>
 	</div>
+
+	<div class="container publications">
+		<section class="articles">
+			<div class="articles-head reveal">
+				<h2>Mémoire</h2>
+			</div>
+			<a href={MEMOIRE.href} target="_blank" rel="noopener" class="article reveal">
+				<p class="revue">
+					{MEMOIRE.universite} · {MEMOIRE.annee}
+				</p>
+				<h3>{MEMOIRE.titre}</h3>
+				<p class="auteurs">Direction : {MEMOIRE.direction}</p>
+				<p class="meta">
+					<span>hdl:{MEMOIRE.hdl}</span>
+					<Icon name="external" size={14} />
+				</p>
+			</a>
+		</section>
+
+		<section class="articles">
+			<div class="articles-head reveal">
+				<h2>Articles</h2>
+				<a href={SCHOLAR} target="_blank" rel="noopener" class="scholar">
+					Google Scholar <Icon name="external" size={14} />
+				</a>
+			</div>
+			{
+				ARTICLES.map((a) => (
+					<a href={`https://doi.org/${a.doi}`} target="_blank" rel="noopener" class="article reveal">
+						<p class="revue">
+							{a.revue} · {a.annee}
+						</p>
+						<h3 lang="en">{a.titre}</h3>
+						<p class="auteurs">{a.auteurs}</p>
+						<p class="meta">
+							<span>doi:{a.doi}</span>
+							<Icon name="external" size={14} />
+						</p>
+					</a>
+				))
+			}
+		</section>
+	</div>
 </Base>
 
 <script>
@@ -135,6 +137,9 @@ import { ARTICLES, BIO, EMAIL_ENCODED, INTERETS, LINKS, MEMOIRE, SCHOLAR, SITE, 
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 27rem;
 		gap: 3rem;
+	}
+
+	.publications {
 		padding-bottom: 6rem;
 	}
 
