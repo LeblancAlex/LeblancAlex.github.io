@@ -1,0 +1,314 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { ARTICLES, BIO, EMAIL_ENCODED, INTERETS, LINKS, MEMOIRE, SCHOLAR, SITE, STACK } from '../config';
+---
+
+<Base title="À propos" description={`${SITE.name} : qui je suis et comment me joindre.`}>
+	<header class="page-header container">
+		<p class="path" data-stagger-in style="--stagger: 0"><span class="prompt">~</span>/a-propos/</p>
+		<h1 data-stagger-in style="--stagger: 1">À propos</h1>
+	</header>
+
+	<div class="container cols">
+		<div class="main">
+			<div class="prose bio">
+				{BIO.map((p) => <p class="reveal" set:html={p} />)}
+			</div>
+
+			<section class="articles">
+				<div class="articles-head reveal">
+					<h2>Mémoire</h2>
+				</div>
+				<a href={MEMOIRE.href} target="_blank" rel="noopener" class="article reveal">
+					<p class="revue">
+						{MEMOIRE.universite} · {MEMOIRE.annee}
+					</p>
+					<h3>{MEMOIRE.titre}</h3>
+					<p class="auteurs">Direction : {MEMOIRE.direction}</p>
+					<p class="meta">
+						<span>hdl:{MEMOIRE.hdl}</span>
+						<Icon name="external" size={14} />
+					</p>
+				</a>
+			</section>
+
+			<section class="articles">
+				<div class="articles-head reveal">
+					<h2>Articles</h2>
+					<a href={SCHOLAR} target="_blank" rel="noopener" class="scholar">
+						Google Scholar <Icon name="external" size={14} />
+					</a>
+				</div>
+				{
+					ARTICLES.map((a) => (
+						<a href={`https://doi.org/${a.doi}`} target="_blank" rel="noopener" class="article reveal">
+							<p class="revue">
+								{a.revue} · {a.annee}
+							</p>
+							<h3 lang="en">{a.titre}</h3>
+							<p class="auteurs">{a.auteurs}</p>
+							<p class="meta">
+								<span>doi:{a.doi}</span>
+								<Icon name="external" size={14} />
+							</p>
+						</a>
+					))
+				}
+			</section>
+		</div>
+
+		<aside class="side">
+			<div class="box reveal">
+				<p class="label">Outils que j'utilise</p>
+				<ul class="chips">
+					{STACK.map((s) => <li class="chip">{s}</li>)}
+				</ul>
+			</div>
+
+			<div class="box reveal" style="--i: 1">
+				<p class="label">Intérêts</p>
+				<ul class="interets">
+					{
+						INTERETS.map(({ nom, details }) => (
+							<li>
+								{nom}
+								{details && (
+									<ul>
+										{details.map((d) => <li>{d}</li>)}
+									</ul>
+								)}
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="box reveal" style="--i: 2">
+				<p class="label">Me joindre</p>
+				<ul class="links">
+					{
+						LINKS.map(({ label, href, icon }) => (
+							<li>
+								<a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+									<Icon name={icon} size={16} />
+									<span>{label}</span>
+									<span class="url">{href.replace(/^(https?:\/\/|mailto:)/, '')}</span>
+								</a>
+							</li>
+						))
+					}
+					<li>
+						<a href="#" class="email-link" data-e={EMAIL_ENCODED}>
+							<Icon name="mail" size={16} />
+							<span>Courriel</span>
+							<span class="url email-text">activer JavaScript pour l'afficher</span>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</aside>
+	</div>
+</Base>
+
+<script>
+	// Le courriel n'est jamais écrit en clair dans la page : il est décodé ici,
+	// et le lien mailto n'est ajouté qu'au premier survol, focus ou clic.
+	function setupEmail() {
+		const link = document.querySelector<HTMLAnchorElement>('.email-link');
+		if (!link?.dataset.e) return;
+		const address = atob(link.dataset.e).split('').reverse().join('');
+		const text = link.querySelector('.email-text');
+		if (text) text.textContent = address.replace('@', ' (at) ');
+		const arm = () => {
+			link.href = `mailto:${address}`;
+		};
+		link.addEventListener('pointerenter', arm, { once: true });
+		link.addEventListener('focus', arm, { once: true });
+		link.addEventListener('click', arm, { once: true });
+	}
+	document.addEventListener('astro:page-load', setupEmail);
+</script>
+
+<style>
+	.cols {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 27rem;
+		gap: 3rem;
+		padding-bottom: 6rem;
+	}
+
+	.bio {
+		font-size: 1.05rem;
+	}
+
+	.articles {
+		display: grid;
+		gap: 1rem;
+		margin-top: 3rem;
+	}
+
+	.articles-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.articles-head h2 {
+		font-size: 1.5rem;
+	}
+
+	.scholar {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		transition: color var(--fast) ease-out;
+	}
+
+	.scholar:hover {
+		color: var(--text);
+	}
+
+	/* Cartes du mémoire et des articles, comme celles des cours de la page Enseignement. */
+	.article {
+		display: block;
+		padding: 1.1rem 1.25rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface);
+		color: var(--text);
+	}
+
+	.article:hover {
+		border-color: var(--brand-line);
+	}
+
+	.revue {
+		margin-bottom: 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--brand);
+	}
+
+	.article h3 {
+		font-size: 1.1rem;
+		line-height: 1.35;
+		letter-spacing: -0.01em;
+	}
+
+	.auteurs {
+		margin-top: 0.4rem;
+		color: var(--text-secondary);
+	}
+
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 1rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.meta span {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.meta :global(svg) {
+		flex: none;
+		margin-left: auto;
+		color: var(--brand);
+	}
+
+	.side {
+		display: grid;
+		gap: 1rem;
+		align-content: start;
+	}
+
+	.box {
+		padding: 1.1rem 1.25rem 1.25rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface);
+	}
+
+	.box .label {
+		margin-bottom: 0.85rem;
+	}
+
+	.interets {
+		list-style: none;
+		display: grid;
+		gap: 0.45rem;
+		color: var(--text);
+	}
+
+	.interets ul {
+		list-style: none;
+		margin-top: 0.2rem;
+		padding-left: 0.85rem;
+		border-left: 1px solid var(--border-subtle);
+		font-size: 0.9em;
+		color: var(--text-muted);
+	}
+
+	.links {
+		list-style: none;
+		display: grid;
+		gap: 0.25rem;
+	}
+
+	.links a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.4rem 0.5rem;
+		margin-inline: -0.5rem;
+		color: var(--text);
+		transition: background-color var(--fast) ease-out;
+	}
+
+	.links a:hover {
+		background: var(--surface-2);
+	}
+
+	.links a > :global(svg) {
+		flex: none;
+	}
+
+	.links a > span:not(.url) {
+		flex: none;
+		width: 4.75rem;
+	}
+
+	/* Nom du lien de largeur fixe, pour que les adresses commencent toutes au même endroit. */
+	.links .url {
+		margin-left: 0;
+		white-space: nowrap;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	@media (max-width: 860px) {
+		.cols {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+
+		.side {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.links .url {
+			min-width: 0;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+</style>

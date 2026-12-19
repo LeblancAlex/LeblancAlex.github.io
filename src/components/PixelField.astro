@@ -1,0 +1,393 @@
+---
+// Fond animé du héros : interférence de trois ondes sphériques avec une onde plane.
+// Le nom en pixels suit les mêmes ondes. Les éléments [data-pf-quiet]
+// atténuent le contraste du fond pour préserver la lisibilité.
+---
+
+<canvas class="pixel-field" aria-hidden="true"></canvas>
+
+<style>
+	.pixel-field {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		animation: warmup 1.2s ease-out both;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pixel-field {
+			animation: none;
+		}
+	}
+
+	@keyframes warmup {
+		from {
+			opacity: 0;
+		}
+	}
+</style>
+
+<script>
+	import { blockSize, cells, narrowLines } from '../scripts/pixel-font';
+
+	type RGB = [number, number, number];
+	type NamePixel = { x: number; y: number; delay: number };
+
+	let stop: (() => void) | undefined;
+
+	const hex = (value: string): RGB => {
+		let h = value.trim().replace('#', '');
+		if (h.length === 3) h = [...h].map((c) => c + c).join('');
+		const n = parseInt(h.slice(0, 6), 16);
+		return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [128, 128, 128];
+	};
+	const mixRGB = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => v + (b[i] - v) * t) as RGB;
+	const mix = (a: RGB, b: RGB, t: number): string => `rgb(${mixRGB(a, b, t).map(Math.round).join(',')})`;
+
+	function start() {
+		stop?.();
+		const canvas = document.querySelector<HTMLCanvasElement>('.pixel-field');
+		const host = canvas?.parentElement;
+		const anchor = host?.querySelector<HTMLElement>('[data-pf-name]');
+		const ctx = canvas?.getContext('2d');
+		if (!canvas || !host || !anchor || !ctx) return;
+
+		const surface = document.createElement('canvas');
+		const surfaceCtx = surface.getContext('2d');
+		if (!surfaceCtx) return;
+
+		const name = anchor.dataset.pfName ?? '';
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const narrowQuery = matchMedia('(max-width: 700px)');
+		const white: RGB = [255, 255, 255];
+		const maxLevel = 31;
+
+		let dpr = 1;
+		const finesse = 2; // cellules par pixel de la police, sur chaque côté
+		let pitch = 10; // en pixels physiques
+		let gap = 1;
+		let namePixels: NamePixel[] = [];
+		let surfaceImage: ImageData;
+		let quietFactor = new Float32Array(0);
+		let palette = readPalette();
+		const pointer = { x: -Infinity, y: -Infinity };
+		const ripples: { x: number; y: number; start: number; click: boolean }[] = [];
+		// Sources ponctuelles du pointeur : même longueur d'onde et même horloge,
+		// donc cohérentes entre elles. Durée = émission + temps de parcours.
+		const rippleWavelength = 58; // en pixels CSS
+		const rippleSpeed = 190; // en pixels CSS par seconde
+		const rippleEmission = 1.1; // constante de décroissance de la source, en s
+		const rippleDuration = 4200;
+
+		// Même longueur d'onde pour les trois sources et l'onde plane de référence.
+		// On agrandit les franges à l'échelle de l'écran. Les phases relatives
+		// évoluent lentement pour rendre le mouvement visible.
+		const wavelength = 132; // en pixels CSS
+		const reference = 2;
+		const sources = [
+			{ x: -0.35, y: 0.12, phaseRate: 1.4, amp: 0.64, phase: 0 },
+			{ x: 0.82, y: 1.4, phaseRate: 1.55, amp: 1.16, phase: 1.7 },
+			{ x: 1.3, y: 0.25, phaseRate: 1.25, amp: 0.32, phase: 3.8 },
+		];
+		const peakIntensity = (reference + sources.reduce((sum, source) => sum + source.amp, 0)) ** 2;
+		const t0 = performance.now();
+		let raf = 0;
+		let lastFrame = 0;
+		let visible = true;
+
+		function readPalette() {
+			const css = getComputedStyle(document.documentElement);
+			const clair = document.documentElement.dataset.theme === 'clair';
+			const light = css.colorScheme === 'light' || clair;
+			const bg = hex(css.getPropertyValue('--bg-deep'));
+			const lum = Math.round(0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]);
+			const neutral: RGB = [lum, lum, lum];
+			const ink: RGB = light ? [0, 0, 0] : white;
+			const dim = mixRGB(neutral, ink, light ? 0.94 : 0.38);
+			// Sur fond clair, plus l'intensité augmente, moins on applique d'encre.
+			const exposure = light ? { base: 0.19, gain: -0.31 } : { base: 0.048, gain: 0.22 };
+			return {
+				bg,
+				ink,
+				light,
+				exposure: clair ? { base: 0.26, gain: -0.51 } : exposure,
+				name: Array.from({ length: maxLevel + 1 }, (_, level) => mix(dim, white, level / maxLevel)),
+			};
+		}
+
+		function layout() {
+			const rect = host!.getBoundingClientRect();
+			dpr = Math.min(window.devicePixelRatio || 1, 2);
+			ripples.length = 0;
+			canvas!.width = Math.max(1, Math.round(rect.width * dpr));
+			canvas!.height = Math.max(1, Math.round(rect.height * dpr));
+
+			const lines = narrowQuery.matches ? narrowLines(name) : [name];
+			const { cols, rows } = blockSize(lines);
+			const a = anchor!.getBoundingClientRect();
+			pitch = Math.max(1, Math.floor((a.width * dpr) / (cols * finesse)));
+			gap = Math.min(pitch * 0.4, Math.max(1, Math.round(pitch * 0.12)));
+
+			// Seules les cellules de la police sont dessinées sous forme de carrés.
+			const nameX = (a.left - rect.left) * dpr + (a.width * dpr - pitch * cols * finesse) / 2;
+			const nameY = (a.top - rect.top) * dpr + (a.height * dpr - pitch * rows * finesse) / 2;
+			namePixels = [];
+			for (const { c, r } of cells(lines)) {
+				const delay = reduced ? 0 : 200 + 850 * (c / cols) + 180 * (r / rows);
+				for (let dr = 0; dr < finesse; dr++) {
+					for (let dc = 0; dc < finesse; dc++) {
+						namePixels.push({
+							x: Math.round(nameX + (c * finesse + dc) * pitch),
+							y: Math.round(nameY + (r * finesse + dr) * pitch),
+							delay,
+						});
+					}
+				}
+			}
+
+			// Échantillonnage fin de la surface, interpolé au rendu pour éviter les
+			// contours en escalier tout en limitant le coût de l'animation.
+			const spacing = Math.max(2, Math.sqrt((rect.width * rect.height) / 100000));
+			surface.width = Math.max(2, Math.ceil(rect.width / spacing));
+			surface.height = Math.max(2, Math.ceil(rect.height / spacing));
+			surfaceImage = surfaceCtx!.createImageData(surface.width, surface.height);
+			quietFactor = new Float32Array(surface.width * surface.height).fill(1);
+
+			const quiet = Array.from(host!.querySelectorAll<HTMLElement>('[data-pf-quiet]')).map((el) => {
+				const q = el.getBoundingClientRect();
+				return {
+					mx: (q.left - rect.left + q.width / 2) * dpr,
+					my: (q.top - rect.top + q.height / 2) * dpr,
+					hx: (q.width / 2 + 12) * dpr,
+					hy: (q.height / 2 + 12) * dpr,
+				};
+			});
+
+			for (let r = 0; r < surface.height; r++) {
+				const y = ((r + 0.5) * canvas!.height) / surface.height;
+				for (let c = 0; c < surface.width; c++) {
+					const x = ((c + 0.5) * canvas!.width) / surface.width;
+					const i = r * surface.width + c;
+					for (const q of quiet) {
+						const dx = Math.abs(x - q.mx) / q.hx;
+						const dy = Math.abs(y - q.my) / q.hy;
+						const d = Math.cbrt(dx ** 3 + dy ** 3);
+						const t = Math.min(1, Math.max(0, (d - 0.55) / 0.85));
+						const factor = 0.1 + 0.9 * t * t * (3 - 2 * t);
+						quietFactor[i] = Math.min(quietFactor[i], factor);
+					}
+				}
+			}
+		}
+
+		function draw(now: number) {
+			const elapsed = now - t0;
+			const t = reduced ? 0 : (elapsed / 1000) * 0.55;
+			const W = canvas!.width;
+			const H = canvas!.height;
+
+			const depth = 0.75 * Math.hypot(W, H);
+			const k = (2 * Math.PI) / (wavelength * dpr);
+			const waves = sources.map((source) => ({
+				x: W * source.x,
+				y: H * source.y,
+				amp: source.amp * depth,
+				phase: source.phase - source.phaseRate * t,
+			}));
+
+			// Le clic produit une onde plus marquée que le survol.
+			while (ripples.length && now - ripples[0].start >= rippleDuration) ripples.shift();
+			const kr = (2 * Math.PI) / rippleWavelength;
+			const omega = kr * rippleSpeed;
+			const clock = (now - t0) / 1000;
+			const fronts = ripples.map(({ x, y, start, click }) => ({
+				x,
+				y,
+				age: Math.max(0, now - start) / 1000,
+				amp: click ? 1.6 : 0.9,
+			}));
+
+			// Champ scalaire complexe dans le plan d'observation. L'amplitude de
+			// chaque onde sphérique décroît en 1/r. L'intensité est |Σ E|².
+			function intensity(x: number, y: number) {
+				let real = reference;
+				let imaginary = 0;
+				for (const wave of waves) {
+					const dx = x - wave.x;
+					const dy = y - wave.y;
+					const r = Math.sqrt(dx * dx + dy * dy + depth * depth);
+					const phase = k * (r - depth) + wave.phase;
+					const amplitude = wave.amp / r;
+					real += amplitude * Math.cos(phase);
+					imaginary += amplitude * Math.sin(phase);
+				}
+
+				// Ondes du pointeur : champ retardé E = a(t - d/c) e^{i(kd - ωt)} / √d.
+				// Elles s'ajoutent au même champ complexe, donc deux cercles qui se
+				// croisent donnent des franges fixes (hyperboles) là où ils se recouvrent.
+				for (const front of fronts) {
+					const dx = x - front.x;
+					const dy = y - front.y;
+					const d = Math.sqrt(dx * dx + dy * dy) / dpr;
+					const emitted = front.age - d / rippleSpeed;
+					if (emitted <= 0 || emitted > 4 * rippleEmission) continue;
+					const onset = Math.min(1, emitted / 0.12);
+					const a = (front.amp * onset * Math.exp(-emitted / rippleEmission)) / Math.sqrt(1 + d / rippleWavelength);
+					const phase = kr * d - omega * clock;
+					real += a * Math.cos(phase);
+					imaginary += a * Math.sin(phase);
+				}
+				return (real * real + imaginary * imaginary) / peakIntensity;
+			}
+
+			const sw = surface.width;
+			const sh = surface.height;
+			const stepX = W / sw;
+			const stepY = H / sh;
+			const data = surfaceImage.data;
+			const { bg, ink, exposure } = palette;
+			for (let r = 0; r < sh; r++) {
+				for (let c = 0; c < sw; c++) {
+					const i = r * sw + c;
+					const value = intensity((c + 0.5) * stepX, (r + 0.5) * stepY);
+					const shade = (exposure.base + exposure.gain * value) * quietFactor[i];
+					const offset = i * 4;
+					data[offset] = bg[0] + (ink[0] - bg[0]) * shade;
+					data[offset + 1] = bg[1] + (ink[1] - bg[1]) * shade;
+					data[offset + 2] = bg[2] + (ink[2] - bg[2]) * shade;
+					data[offset + 3] = 255;
+				}
+			}
+
+			surfaceCtx!.putImageData(surfaceImage, 0, 0);
+			ctx!.imageSmoothingEnabled = true;
+			ctx!.imageSmoothingQuality = 'high';
+			ctx!.drawImage(surface, 0, 0, W, H);
+
+			const nameBuckets: NamePixel[][] = palette.name.map(() => []);
+			const hoverR = pitch * finesse * 1.6;
+			const size = pitch - gap;
+			// Sur fond clair, la lumière reste au centre du carré pour garder un contour sombre.
+			const inset = palette.light ? Math.min(1, size * 0.22) : 0;
+			const lightSize = size - 2 * inset;
+			ctx!.fillStyle = palette.name[0];
+			for (const pixel of namePixels) {
+				if (elapsed < pixel.delay) continue;
+				if (palette.light) ctx!.fillRect(pixel.x, pixel.y, size, size);
+				const cx = pixel.x + size / 2;
+				const cy = pixel.y + size / 2;
+				// La même intensité éclaire le fond et le centre de chaque pixel.
+				const brightness = Math.min(1, Math.max(0, (intensity(cx, cy) - 0.15) / 0.30));
+				const flash = elapsed - pixel.delay < 140 && !reduced;
+				const near = Math.hypot(cx - pointer.x, cy - pointer.y) < hoverR;
+				const level = flash || near ? maxLevel : Math.round(brightness * maxLevel);
+				nameBuckets[level].push(pixel);
+			}
+
+			nameBuckets.forEach((bucket, level) => {
+				if (!bucket.length) return;
+				ctx!.fillStyle = palette.name[level];
+				ctx!.beginPath();
+				for (const pixel of bucket) {
+					ctx!.rect(pixel.x + inset, pixel.y + inset, lightSize, lightSize);
+				}
+				ctx!.fill();
+			});
+		}
+
+		function loop(now: number) {
+			raf = 0;
+			if (!visible || document.hidden) return;
+			// Limite le coût du rendu de la surface à environ 40 images/s.
+			if (now - lastFrame > 24) {
+				lastFrame = now;
+				draw(now);
+			}
+			raf = requestAnimationFrame(loop);
+		}
+
+		const play = () => {
+			if (!reduced && !raf) raf = requestAnimationFrame(loop);
+		};
+
+		const onPointer = (e: MouseEvent) => {
+			const click = e.type === 'click';
+			if (click && (reduced || e.detail === 0)) return;
+			const rect = canvas.getBoundingClientRect();
+			const x = (e.clientX - rect.left) * dpr;
+			const y = (e.clientY - rect.top) * dpr;
+			if (!click) {
+				pointer.x = x;
+				pointer.y = y;
+			}
+			const now = performance.now();
+			if (reduced) {
+				draw(now);
+				return;
+			}
+			const last = ripples.at(-1);
+			if (last) {
+				const age = now - last.start;
+				const distance = Math.hypot(x - last.x, y - last.y) / dpr;
+				if (!click && (age < 1000 || distance < 100)) return;
+				// Un clic juste après le survol renforce la même onde.
+				if (click && !last.click && age < 120 && distance < 24) ripples.pop();
+			}
+			ripples.push({ x, y, start: now, click });
+			if (ripples.length > 6) ripples.shift();
+		};
+		const onLeave = () => {
+			pointer.x = -Infinity;
+			pointer.y = -Infinity;
+			if (reduced) draw(performance.now());
+		};
+		const onVisibility = () => play();
+
+		const io = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			play();
+		});
+		const ro = new ResizeObserver(() => {
+			layout();
+			draw(performance.now());
+		});
+		const themeObserver = new MutationObserver(() => {
+			palette = readPalette();
+			draw(performance.now());
+		});
+
+		layout();
+		draw(performance.now());
+		io.observe(host);
+		ro.observe(host);
+		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+		host.addEventListener('pointermove', onPointer, { passive: true });
+		host.addEventListener('click', onPointer);
+		host.addEventListener('pointerleave', onLeave);
+		document.addEventListener('visibilitychange', onVisibility);
+		// Les polices peuvent changer la position du texte.
+		document.fonts?.ready.then(() => {
+			layout();
+			draw(performance.now());
+		});
+		play();
+
+		stop = () => {
+			cancelAnimationFrame(raf);
+			raf = 0;
+			io.disconnect();
+			ro.disconnect();
+			themeObserver.disconnect();
+			host.removeEventListener('pointermove', onPointer);
+			host.removeEventListener('click', onPointer);
+			host.removeEventListener('pointerleave', onLeave);
+			document.removeEventListener('visibilitychange', onVisibility);
+			stop = undefined;
+		};
+	}
+
+	document.addEventListener('astro:page-load', start);
+	document.addEventListener('astro:before-swap', () => stop?.());
+</script>

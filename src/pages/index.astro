@@ -1,0 +1,387 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PixelField from '../components/PixelField.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostList from '../components/PostList.astro';
+import Icon from '../components/Icon.astro';
+import { BIO, SITE } from '../config';
+import { getCatalogue, getIdees } from '../data/catalogue';
+import { blockSize, narrowLines } from '../scripts/pixel-font';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const projects = (await getCollection('projets', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+
+// Proportions de la zone où le nom est dessiné en pixels.
+const wide = blockSize([SITE.name]);
+const narrow = blockSize(narrowLines(SITE.name));
+
+// Résumé de la page Ressources.
+const { groupes, total } = await getCatalogue();
+const idees = await getIdees();
+const categories = groupes
+	.filter((g) => g.section !== 'culture' && g.items.length)
+	.map((g) => ({ id: g.id, n: g.items.length, group: g.section }));
+---
+
+<Base>
+	<!-- Héros : nom en pixels sur un champ d'ondes -->
+	<section class="hero">
+		<PixelField />
+		<div class="hero-inner container">
+			<div class="spacer spacer-top"></div>
+			<div
+				class="pf-name"
+				data-pf-name={SITE.name}
+				style={`--wide: ${wide.cols} / ${wide.rows}; --narrow: ${narrow.cols} / ${narrow.rows}`}
+				aria-hidden="true"
+			>
+			</div>
+			<div class="hero-text" data-pf-quiet>
+				<h1 class="sr-only">{SITE.name}</h1>
+				<p data-stagger-in style="--stagger: 2">
+					Enseignant au cégep.<br />
+					Mes outils, ressources et contenus utilisés pour mon enseignement et dans mes projets personnels.
+				</p>
+				<a href="/ressources/" class="btn btn-primary cta" data-stagger-in style="--stagger: 3">
+					Voir les ressources
+					<Icon name="arrow" size={16} />
+				</a>
+				<p class="counts" data-stagger-in style="--stagger: 4">
+					<span><b>{total('outils')}</b> outils</span>
+					<span><b>{total('sites')}</b> sites</span>
+					<span><b>{idees.length}</b> idées de projets</span>
+				</p>
+			</div>
+			<div class="spacer"></div>
+		</div>
+	</section>
+
+	<!-- À propos -->
+	<section class="section container about">
+		<div class="about-text">
+			<p class="path"><span class="prompt">~</span>/a-propos/</p>
+			<h2 data-typed>À propos</h2>
+			{BIO.map((p) => <p class="reveal" set:html={p} />)}
+			<a href="/a-propos/" class="link-arrow reveal">En savoir plus <Icon name="arrow" /></a>
+		</div>
+	</section>
+
+	<!-- Ressources -->
+	<section class="band">
+		<div class="section container">
+			<div class="section-head">
+				<div>
+					<p class="path"><span class="prompt">~</span>/ressources/</p>
+					<h2 data-typed>Outils et ressources</h2>
+				</div>
+				<p>
+					La page compte {total('outils')} outils, {total('sites')} sites, {idees.length} idées de projets et une liste de
+					livres, de films et de séries.
+				</p>
+			</div>
+
+			<div class="dir reveal">
+				{
+					['outils', 'sites'].map((group) => (
+						<div class="dir-col">
+							<a class="dir-root" href={`/ressources/#${group}`}>
+								{group}/
+							</a>
+							<ul>
+								{categories
+									.filter((c) => c.group === group)
+									.map((c) => (
+										<li>
+											<a href={`/ressources/#${c.id}`}>
+												<span>{c.id}/</span>
+												<span class="n">{c.n}</span>
+											</a>
+										</li>
+									))}
+							</ul>
+						</div>
+					))
+				}
+				<div class="dir-col">
+					<a class="dir-root" href="/ressources/#projets">projets/</a>
+					<ul>
+						{
+							idees.slice(0, 6).map((idee) => (
+								<li>
+									<a href={idee.href}>
+										<span>{idee.entry.data.titre}</span>
+									</a>
+								</li>
+							))
+						}
+						<li>
+							<a href="/ressources/#idees" class="more">
+								<span>+ {idees.length - 6} autres</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+
+			<a href="/ressources/" class="btn btn-primary reveal">
+				Voir les ressources
+				<Icon name="arrow" size={16} />
+			</a>
+		</div>
+	</section>
+
+	<!-- Projets -->
+	<section class="section container">
+		<div class="section-head">
+			<div>
+				<p class="path"><span class="prompt">~</span>/projets/</p>
+				<h2 data-typed>Projets récents</h2>
+			</div>
+			<a href="/projets/" class="link-arrow">Tous les projets <Icon name="arrow" /></a>
+		</div>
+		<div class="grid" style="--min: 290px" data-stagger>
+			{featured.map((project) => <ProjectCard project={project} />)}
+		</div>
+	</section>
+
+	<!-- Blog -->
+	{
+		posts.length > 0 && (
+			<section class="section container blog">
+				<div class="section-head">
+					<div>
+						<p class="path">
+							<span class="prompt">~</span>/blog/
+						</p>
+						<h2 data-typed>Derniers articles</h2>
+					</div>
+					<a href="/blog/" class="link-arrow">
+						Tous les articles <Icon name="arrow" />
+					</a>
+				</div>
+				<PostList posts={posts.slice(0, 3)} />
+			</section>
+		)
+	}
+</Base>
+
+<style>
+	/* ----- Héros ----- */
+	.hero {
+		position: relative;
+		margin-top: calc(-1 * var(--nav-h));
+		min-height: max(36rem, 100svh);
+		background: var(--bg-deep);
+		border-bottom: 1px solid var(--border-subtle);
+		overflow: hidden;
+	}
+
+	.hero-inner {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-height: inherit;
+		padding-top: var(--nav-h);
+		padding-bottom: 2rem;
+		text-align: center;
+		pointer-events: none;
+	}
+
+	.hero-inner > * {
+		pointer-events: auto;
+	}
+
+	.spacer {
+		flex: 1;
+		pointer-events: none;
+	}
+
+	/* Moins d'espace en haut : le bloc nom + texte est placé au-dessus du centre. */
+	.spacer-top {
+		flex: 0.45;
+	}
+
+	.pf-name {
+		width: min(88%, 56rem);
+		aspect-ratio: var(--wide);
+		pointer-events: none;
+	}
+
+	.hero-text {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		max-width: 48rem;
+		margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+	}
+
+	/* Fond adouci derrière le texte pour qu'il reste lisible sur les ondes. */
+	/* Halo de la couleur du fond autour des lettres, pour la lisibilité. */
+	.hero-text h1,
+	.hero-text p {
+		text-shadow:
+			0 0 10px var(--bg),
+			0 0 18px var(--bg);
+	}
+
+	.hero h1 {
+		font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+	}
+
+	.hero p {
+		margin-top: 0.9rem;
+		max-width: 48rem;
+		font-size: 1.05rem;
+		text-wrap: balance;
+		line-height: 1.65;
+		color: var(--text-secondary);
+	}
+
+	.cta {
+		margin-top: 1.75rem;
+	}
+
+	.hero .counts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.4rem 1.25rem;
+		margin-top: 1.25rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.counts b {
+		font-weight: 600;
+		color: var(--brand);
+	}
+
+	@media (max-width: 700px) {
+		.pf-name {
+			width: min(82%, 22rem);
+			aspect-ratio: var(--narrow);
+		}
+	}
+
+	/* ----- À propos ----- */
+	.about-text h2 {
+		font-size: clamp(1.5rem, 3vw, 1.75rem);
+		margin-bottom: 1.25rem;
+	}
+
+	.about-text p:not(.path) {
+		max-width: 35.5rem;
+		color: var(--text-secondary);
+	}
+
+	.about-text p + p {
+		margin-top: 1rem;
+	}
+
+	.about-text p :global(a) {
+		color: var(--text);
+		text-decoration: none;
+		text-underline-offset: 4px;
+	}
+
+	.about-text p :global(a:hover) {
+		text-decoration: underline;
+		text-decoration-color: var(--brand);
+	}
+
+	.about-text .link-arrow {
+		margin-top: 1.5rem;
+	}
+
+	/* ----- Répertoire des ressources ----- */
+	.dir {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin-bottom: 2rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--bg);
+		font-family: var(--font-mono);
+		font-size: 13px;
+	}
+
+	.dir-col {
+		padding: 1.1rem 1.25rem 1.25rem;
+	}
+
+	.dir-col + .dir-col {
+		border-left: 1px solid var(--border-subtle);
+	}
+
+	.dir-root {
+		display: inline-block;
+		margin-bottom: 0.6rem;
+		font-weight: 600;
+		color: var(--brand);
+	}
+
+	.dir-root:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.dir ul {
+		list-style: none;
+		border-left: 1px solid var(--border-subtle);
+	}
+
+	.dir li a {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.2rem 0 0.2rem 0.85rem;
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out, background-color var(--fast) ease-out;
+	}
+
+	.dir li a span:first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.dir li a:hover {
+		color: var(--text);
+		background: var(--surface);
+	}
+
+	.dir .n {
+		color: var(--text-muted);
+	}
+
+	.dir .more {
+		color: var(--text-muted);
+	}
+
+	@media (max-width: 860px) {
+		.dir {
+			grid-template-columns: 1fr;
+		}
+
+		.dir-col + .dir-col {
+			border-left: 0;
+			border-top: 1px solid var(--border-subtle);
+		}
+	}
+
+	.blog {
+		padding-top: 0;
+	}
+</style>

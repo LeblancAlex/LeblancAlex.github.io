@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+// Nombre de documents en ligne pour un cours (notes, diapositives et exercices de chaque chapitre).
+const disponibles = (c: { data: { chapitres: { notes?: string | null; diapos?: string | null; exercices?: string | null }[] } }) =>
+	c.data.chapitres.reduce((n, ch) => n + [ch.notes, ch.diapos, ch.exercices].filter(Boolean).length, 0);
+
+const cours = (await getCollection('cours', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.debut.valueOf() - a.data.debut.valueOf(),
+);
+
+// Regroupement par session, de la plus récente à la plus ancienne.
+const sessions: { session: string; cours: typeof cours }[] = [];
+for (const c of cours) {
+	const last = sessions.at(-1);
+	if (last?.session === c.data.session) last.cours.push(c);
+	else sessions.push({ session: c.data.session, cours: [c] });
+}
+---
+
+<Base title="Enseignement" description="Cours donnés au cégep par Alexandre Leblanc, avec leurs notes, diapositives et exercices.">
+	<header class="page-header container">
+		<p class="path" data-stagger-in style="--stagger: 0"><span class="prompt">~</span>/enseignement/</p>
+		<h1 data-stagger-in style="--stagger: 1">Enseignement</h1>
+		<p class="lead" data-stagger-in style="--stagger: 2">
+			Cours que j'enseigne ou que j'ai enseignés au cégep, du plus récent au plus ancien. Les notes de cours, les diapositives et les exercices seront bientôt disponibles.
+		</p>
+	</header>
+
+	<section class="container timeline-wrap">
+		{
+			sessions.length === 0 ? (
+				<p class="empty">Aucun cours pour l'instant.</p>
+			) : (
+				<ol class="timeline">
+					{sessions.map(({ session, cours }, i) => (
+						<li class="session reveal" style={`--i: ${i}`}>
+							<p class="when">{session}</p>
+							<div class="courses">
+								{cours.map((c) => {
+									const { data } = c;
+									const n = disponibles(c);
+									return (
+										<a href={`/enseignement/${c.id}/`} class="course">
+											<p class="sigle">{[data.sigle, data.programme, data.cegep].filter(Boolean).join(' · ')}</p>
+											<h2>{data.titre}</h2>
+											{data.description && <p class="desc">{data.description}</p>}
+											<p class="meta">
+												<span>{data.chapitres.length} chapitres</span>
+												<span>{n > 0 ? `${n} documents` : 'documents à venir'}</span>
+												<Icon name="arrow" size={14} />
+											</p>
+										</a>
+									);
+								})}
+							</div>
+						</li>
+					))}
+				</ol>
+			)
+		}
+	</section>
+</Base>
+
+<style>
+	.timeline-wrap {
+		padding-bottom: 6rem;
+	}
+
+	.empty {
+		color: var(--text-secondary);
+	}
+
+	.timeline {
+		list-style: none;
+		position: relative;
+		display: grid;
+		gap: 2.5rem;
+	}
+
+	/* Ligne verticale de la ligne du temps. */
+	.timeline::before {
+		content: '';
+		position: absolute;
+		top: 0.4rem;
+		bottom: 0;
+		left: 9.5rem;
+		width: 1px;
+		background: var(--border-subtle);
+	}
+
+	.session {
+		position: relative;
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr);
+		gap: 3rem;
+	}
+
+	/* Point carré sur la ligne, à la hauteur de la session. */
+	.session::before {
+		content: '';
+		position: absolute;
+		top: 0.4rem;
+		left: calc(9.5rem - 4px);
+		width: 9px;
+		height: 9px;
+		background: var(--brand);
+	}
+
+	.when {
+		padding-top: 0.1rem;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text-muted);
+		text-align: right;
+	}
+
+	.courses {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.course {
+		display: block;
+		padding: 1.1rem 1.25rem 1.1rem;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface);
+		color: var(--text);
+		transition: border-color var(--fast) ease-out;
+	}
+
+	.course:hover {
+		border-color: var(--brand-line);
+	}
+
+	.sigle {
+		margin-bottom: 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--brand);
+	}
+
+	.course h2 {
+		font-size: 1.2rem;
+		letter-spacing: -0.01em;
+	}
+
+	.desc {
+		margin-top: 0.4rem;
+		color: var(--text-secondary);
+	}
+
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: 1rem;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.meta :global(svg) {
+		margin-left: auto;
+		color: var(--brand);
+		transition: transform var(--fast) ease-out;
+	}
+
+	.course:hover .meta :global(svg) {
+		transform: translateX(3px);
+	}
+
+	@media (max-width: 700px) {
+		.timeline::before {
+			left: 4px;
+		}
+
+		.session {
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+			padding-left: 1.75rem;
+		}
+
+		.session::before {
+			left: 0;
+		}
+
+		.when {
+			text-align: left;
+		}
+	}
+</style>

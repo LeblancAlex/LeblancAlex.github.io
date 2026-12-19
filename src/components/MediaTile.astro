@@ -1,0 +1,116 @@
+---
+// Carte d'un livre, d'un film ou d'une série, avec sa couverture ou son affiche.
+import { Image } from 'astro:assets';
+import PixelCover from './PixelCover.astro';
+import { normaliser } from '../data/ressources';
+import type { Ressource } from '../data/catalogue';
+
+interface Props {
+	r: Ressource;
+}
+
+const { r } = Astro.props;
+const infos = r.entry.data.infos;
+const auteur = infos['Auteur'] ?? infos['Réalisation'] ?? infos['Création'] ?? infos['Présentation'];
+const annee = infos['Année'] ?? infos['Années'];
+const francais = infos['Titre français'];
+const type = { livres: 'Livre', films: 'Film', series: 'Série' }[r.cat.id] ?? r.cat.titre;
+---
+
+<a
+	href={r.href}
+	class="card media"
+	data-search={normaliser(`${r.nom} ${francais ?? ''} ${r.description} ${auteur ?? ''} ${r.cat.titre}`)}
+>
+	<div class="poster" transition:name={r.vt}>
+		{
+			r.cover ? (
+				<Image src={r.cover} width={220} alt="" loading="lazy" decoding="async" />
+			) : (
+				<PixelCover seed={r.nom} hue={r.cat.teinte} cols={8} rows={12} />
+			)
+		}
+	</div>
+	<div class="body">
+		<span class="type">{type}{annee && ` · ${annee}`}</span>
+		<h4>{r.nom}</h4>
+		{auteur && <p class="by">{auteur}</p>}
+		{francais && <p class="alt">{francais}</p>}
+		<p class="desc">{r.description}</p>
+	</div>
+</a>
+
+<style>
+	.media {
+		height: 100%;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 1.1rem;
+		padding: 1rem;
+	}
+
+	.poster {
+		width: 6.5rem;
+		aspect-ratio: 2 / 3;
+		flex-shrink: 0;
+		overflow: hidden;
+		background: var(--bg-deep);
+		border: 1px solid var(--border-subtle);
+	}
+
+	.poster :global(img),
+	.poster :global(.pixel-cover) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-bottom: 0;
+		transition: transform 0.5s var(--ease-snap);
+	}
+
+	.media:hover .poster :global(img) {
+		transform: scale(1.04);
+	}
+
+	.body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-width: 0;
+		padding-top: 0.1rem;
+	}
+
+	.type {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	h4 {
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--text);
+	}
+
+	.by {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-secondary);
+	}
+
+	.alt {
+		margin-top: -0.2rem;
+		font-size: 13px;
+		font-style: italic;
+		color: var(--text-muted);
+	}
+
+	.desc {
+		margin-top: 0.3rem;
+		font-size: 14px;
+		line-height: 1.55;
+		color: var(--text-secondary);
+	}
+</style>

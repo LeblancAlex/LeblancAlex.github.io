@@ -1,0 +1,98 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+const fmt = new Intl.DateTimeFormat('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+---
+
+<ol class="posts" data-stagger>
+	{
+		posts.map((post) => (
+			<li>
+				<a href={`/blog/${post.id}/`} class="post">
+					<time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
+					<span class="text">
+						<span class="title" transition:name={`post-${post.id}`}>
+							{post.data.title}
+						</span>
+						<span class="desc">{post.data.description}</span>
+					</span>
+					<Icon name="arrow" size={16} class="go" />
+				</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.posts {
+		list-style: none;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.posts li {
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	.post {
+		display: grid;
+		grid-template-columns: 7rem 1fr auto;
+		align-items: baseline;
+		gap: 0.25rem 1.5rem;
+		padding: 1.1rem 0.25rem;
+		transition: background-color var(--fast) ease-out, padding 0.3s var(--ease-snap);
+	}
+
+	.post:hover {
+		background: var(--surface);
+		padding-inline: 0.75rem;
+	}
+
+	time {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	.text {
+		display: grid;
+		gap: 0.2rem;
+	}
+
+	.title {
+		font-weight: 600;
+		color: var(--text);
+		width: fit-content;
+	}
+
+	.desc {
+		font-size: 14px;
+		color: var(--text-secondary);
+	}
+
+	.post :global(.go) {
+		align-self: center;
+		color: var(--text-muted);
+		transition: color var(--fast) ease-out, transform 0.3s var(--ease-snap);
+	}
+
+	.post:hover :global(.go) {
+		color: var(--brand);
+		transform: translateX(3px);
+	}
+
+	@media (max-width: 640px) {
+		.post {
+			grid-template-columns: 1fr auto;
+		}
+
+		time {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

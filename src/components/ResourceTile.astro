@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { normaliser } from '../data/ressources';
+import type { Ressource } from '../data/catalogue';
+
+interface Props {
+	r: Ressource;
+}
+
+const { r } = Astro.props;
+---
+
+<a
+	href={r.href}
+	class="card tile"
+	style={`--h: ${r.cat.teinte}`}
+	data-search={normaliser(`${r.nom} ${r.description} ${r.label} ${r.cat.titre}`)}
+>
+	<div class="head">
+		<Logo logo={r.logo} nom={r.nom} teinte={r.cat.teinte} vt={r.vt} />
+		<h4>{r.nom}</h4>
+		<Icon name="arrow" size={15} class="go" />
+	</div>
+	<p class="desc">{r.description}</p>
+	<span class="url">{r.label}</span>
+</a>
+
+<style>
+	.tile {
+		height: 100%;
+		gap: 0.7rem;
+	}
+
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	h4 {
+		flex: 1;
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.tile :global(.go) {
+		color: var(--text-muted);
+		opacity: 0;
+		transform: translateX(-4px);
+		transition: opacity var(--fast) ease-out, transform 0.3s var(--ease-snap), color var(--fast) ease-out;
+	}
+
+	.tile:hover :global(.go),
+	.tile:focus-visible :global(.go) {
+		opacity: 1;
+		transform: none;
+		color: var(--brand);
+	}
+
+	.desc {
+		flex: 1;
+		font-size: 14px;
+		line-height: 1.55;
+		color: var(--text-secondary);
+	}
+
+	.url {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

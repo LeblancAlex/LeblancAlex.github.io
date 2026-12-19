@@ -1,0 +1,266 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+	const cours = await getCollection('cours', ({ data }) => !data.draft);
+	return cours.map((c) => ({ params: { cours: c.id }, props: { cours: c } }));
+}
+
+const { cours } = Astro.props as { cours: CollectionEntry<'cours'> };
+const { data } = cours;
+
+// Colonnes de documents, dans cet ordre.
+const DOCUMENTS = [
+	{ id: 'notes', label: 'Notes de cours' },
+	{ id: 'diapos', label: 'Diapositives' },
+	{ id: 'exercices', label: 'Exercices' },
+] as const;
+
+const infos = [
+	['Session', data.session],
+	['Programme', data.programme],
+	['Cégep', data.cegep],
+].filter((i): i is [string, string] => Boolean(i[1]));
+---
+
+<Base title={data.titre} description={`${data.titre} (${data.sigle ?? data.session}) : notes de cours, diapositives et exercices.`}>
+	<header class="page-header container">
+		<p class="path" data-stagger-in style="--stagger: 0">
+			<span class="prompt">~</span><span><a href="/enseignement/">/enseignement/</a>{cours.id}/</span>
+		</p>
+		{data.sigle && <p class="sigle" data-stagger-in style="--stagger: 1">{data.sigle}</p>}
+		<h1 data-stagger-in style="--stagger: 1">{data.titre}</h1>
+		{data.description && <p class="lead" data-stagger-in style="--stagger: 2">{data.description}</p>}
+		<dl class="infos" data-stagger-in style="--stagger: 3">
+			{
+				infos.map(([k, v]) => (
+					<div>
+						<dt>{k}</dt>
+						<dd>{v}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</header>
+
+	<section class="container chapters-wrap">
+		{
+			data.chapitres.length === 0 ? (
+				<p class="empty">Les chapitres de ce cours seront ajoutés bientôt.</p>
+			) : (
+				<div class="chapters" role="table" aria-label={`Chapitres de ${data.titre}`}>
+					<div class="row head" role="row">
+						<span role="columnheader">Chapitre</span>
+						<span role="columnheader" />
+						{DOCUMENTS.map(({ label }) => (
+							<span role="columnheader">{label}</span>
+						))}
+					</div>
+					{data.chapitres.map((ch, i) => (
+						<div class="row reveal" role="row" style={`--i: ${i}`}>
+							<span class="num" role="cell">
+								{ch.numero}
+							</span>
+							<div class="title" role="cell">
+								<h2>{ch.titre}</h2>
+								{ch.contenu && <p>{ch.contenu}</p>}
+							</div>
+							{DOCUMENTS.map(({ id, label }) => {
+								const url = ch[id];
+								return (
+									<span class="cell" role="cell" data-label={label}>
+										{url ? (
+											<a href={url} class="doc" aria-label={`${label}, chapitre ${ch.numero} (PDF)`}>
+												PDF
+												<Icon name="arrow" size={13} />
+											</a>
+										) : (
+											<span class="doc pending" title="À venir">
+												à venir
+											</span>
+										)}
+									</span>
+								);
+							})}
+						</div>
+					))}
+				</div>
+			)
+		}
+
+		<a href="/enseignement/" class="back">
+			<Icon name="arrow" size={14} />
+			Tous les cours
+		</a>
+	</section>
+</Base>
+
+<style>
+	.path a {
+		color: inherit;
+		transition: color var(--fast) ease-out;
+	}
+
+	.path a:hover {
+		color: var(--text);
+	}
+
+	.sigle {
+		margin-bottom: 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--brand);
+	}
+
+	.infos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 2.5rem;
+		margin-top: 1.75rem;
+	}
+
+	.infos dt {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.infos dd {
+		margin: 0.2rem 0 0;
+		color: var(--text);
+	}
+
+	.chapters-wrap {
+		padding-bottom: 6rem;
+	}
+
+	.empty {
+		color: var(--text-secondary);
+	}
+
+	.chapters {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 3.5rem minmax(0, 1fr) repeat(3, 8.5rem);
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem 0.25rem;
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	.row:not(.head):hover {
+		background: var(--surface);
+	}
+
+	.head {
+		padding-block: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.head span:nth-child(n + 3),
+	.cell {
+		text-align: center;
+	}
+
+	.num {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--brand);
+	}
+
+	.title h2 {
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+
+	.title p {
+		margin-top: 0.2rem;
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+	}
+
+	.doc {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.3rem 0.65rem;
+		border: 1px solid var(--border-subtle);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: var(--text);
+		transition: border-color var(--fast) ease-out, background-color var(--fast) ease-out;
+	}
+
+	a.doc:hover {
+		border-color: var(--brand);
+		background: var(--surface-2);
+	}
+
+	.doc.pending {
+		border-color: transparent;
+		color: var(--text-muted);
+		opacity: 0.7;
+	}
+
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 2.5rem;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text-secondary);
+		transition: color var(--fast) ease-out;
+	}
+
+	.back :global(svg) {
+		transform: rotate(180deg);
+	}
+
+	.back:hover {
+		color: var(--text);
+	}
+
+	/* Écran étroit : chaque chapitre devient un bloc, les documents passent dessous avec leur nom. */
+	@media (max-width: 760px) {
+		.head {
+			display: none;
+		}
+
+		.row {
+			grid-template-columns: 2.5rem minmax(0, 1fr);
+			gap: 0.5rem 0.75rem;
+			align-items: start;
+		}
+
+		.num {
+			padding-top: 0.15rem;
+		}
+
+		.cell {
+			grid-column: 2;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			text-align: left;
+		}
+
+		.cell::before {
+			content: attr(data-label);
+			font-size: 0.9rem;
+			color: var(--text-secondary);
+		}
+	}
+</style>
