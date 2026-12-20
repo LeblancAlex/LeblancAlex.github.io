@@ -1,6 +1,6 @@
 ---
 import { LINKS, NAV, SITE } from '../config';
-import TreeMark from '../assets/tree.svg';
+import LogoMark from '../assets/trou-noir.svg';
 import ThemePicker from './ThemePicker.astro';
 import Icon from './Icon.astro';
 
@@ -15,7 +15,7 @@ const github = LINKS.find((l) => l.icon === 'github');
 <header class="site-header">
 	<div class="container bar">
 		<a href="/" class="logo" aria-label={`${SITE.name}, accueil`}>
-			<TreeMark class="logo-mark" width={32} height={32} aria-hidden="true" focusable="false" />
+			<LogoMark class="logo-mark" width={32} height={32} aria-hidden="true" focusable="false" />
 			<span class="logo-name">{SITE.name.toLowerCase().replace(/\s+/g, '.')}</span>
 		</a>
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import tree from '../assets/tree.svg?raw';
+import logo from '../assets/trou-noir.svg?raw';
 
 export const GET: APIRoute = () =>
-	new Response(tree, { headers: { 'Content-Type': 'image/svg+xml' } });
+	new Response(logo, { headers: { 'Content-Type': 'image/svg+xml' } });
