@@ -1,4 +1,5 @@
-// Nuages de points des formes du héros : animaux, galaxie, trou noir.
+// Nuages de points des formes du héros : animaux, galaxie, trou noir. L'aurore, le flocon,
+// l'éclipse, les dunes et la comète sont dans phenomenes.ts.
 //
 // Chaque générateur retourne exactement `n` points (x, y, z, ton) :
 //   - x vers la droite, y vers le haut, z vers l'observateur, environ dans [-1, 1] ;
@@ -6,6 +7,8 @@
 // Exceptions : la galaxie, le trou noir, le pissenlit et la vague donnent des paramètres
 // (rayon et angle dans le disque, numéro de la graine), que le programme de particules.ts convertit en positions.
 // Les générateurs sont déterministes : la même graine donne la même forme.
+
+import { aurore, comete, dunes, eclipse, flocon } from './phenomenes';
 
 export type Nuage = Float32Array;
 export type Forme =
@@ -17,7 +20,12 @@ export type Forme =
 	| 'trou-noir'
 	| 'pissenlit'
 	| 'vague'
-	| 'colibri';
+	| 'colibri'
+	| 'aurore'
+	| 'flocon'
+	| 'eclipse'
+	| 'dunes'
+	| 'comete';
 
 type V3 = [number, number, number];
 type Alea = () => number;
@@ -937,6 +945,11 @@ const generateurs: Record<Forme, (n: number, rnd: Alea) => Nuage> = {
 	pissenlit,
 	vague,
 	colibri,
+	aurore: (n, rnd) => brut(aurore(n, rnd)),
+	flocon: (n, rnd) => brut(flocon(n, rnd)),
+	eclipse: (n, rnd) => brut(eclipse(n, rnd)),
+	dunes: (n, rnd) => brut(dunes(n, rnd)),
+	comete: (n, rnd) => brut(comete(n, rnd)),
 };
 
 const graines: Partial<Record<Forme, number>> = { meduse: 11, corail: 29, baleine: 5 };

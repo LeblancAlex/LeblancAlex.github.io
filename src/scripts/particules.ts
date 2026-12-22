@@ -8,31 +8,107 @@ import {
 	type Forme,
 	type Nuage,
 } from './formes';
+import { PHENOMENES } from './phenomenes';
 import { etatVague } from './vague';
 
 export type Rect = { mx: number; my: number; hx: number; hy: number };
 export type Couleurs = [number, number, number][]; // quatre couleurs, du foncé au clair
 
-/**
- * Ordre d'apparition : mer, ciel et espace en alternance. `anime` choisit le mouvement dans
- * le programme de simulation.
- */
+/** Formes du héros. La première ouvre chaque visite, les autres suivent au hasard. `anime` choisit le mouvement. */
 const SEQUENCE: { forme: Forme; anime: number; pause: number; passage: number }[] = [
 	{ forme: 'baleine', anime: 0, pause: 10, passage: 3.6 },
-	{ forme: 'galaxie', anime: 5, pause: 10, passage: 3.6 },
+	{ forme: 'aurore', anime: 10, pause: 11, passage: 3.6 },
 	{ forme: 'colibri', anime: 9, pause: 10, passage: 3.6 },
 	{ forme: 'vague', anime: 8, pause: 12, passage: 3.6 },
 	{ forme: 'trou-noir', anime: 6, pause: 12, passage: 3.6 },
+	{ forme: 'flocon', anime: 11, pause: 12, passage: 3.6 },
 	{ forme: 'pieuvre', anime: 3, pause: 10, passage: 3.6 },
-	{ forme: 'pissenlit', anime: 7, pause: 12, passage: 3.6 },
+	{ forme: 'dunes', anime: 13, pause: 11, passage: 3.6 },
+	{ forme: 'comete', anime: 14, pause: 10, passage: 3.6 },
 	{ forme: 'meduse', anime: 1, pause: 10, passage: 3.6 },
+	{ forme: 'galaxie', anime: 5, pause: 10, passage: 3.6 },
+	{ forme: 'pissenlit', anime: 7, pause: 12, passage: 3.6 },
+	{ forme: 'eclipse', anime: 12, pause: 12, passage: 3.6 },
 	{ forme: 'corail', anime: 2, pause: 10, passage: 3.6 },
 ];
 const NOM = 20; // mouvement réservé au nom
 const MAX_ONDES = 6;
 const MAX_CALMES = 3;
 
-const SIMULATION = `#version 300 es
+/** Mouvement de chaque forme : du GLSL qui modifie `p`, `ton` et `alpha`. */
+const MOUVEMENTS: Record<number, string> = {
+	0: `
+	// Baleine : l'ondulation croît vers la queue.
+	float queue = clamp((0.45 - p.x) / 1.4, 0.0, 1.0);
+	float nageoire = smoothstep(-0.16, -0.5, p.y) * smoothstep(-0.55, -0.2, p.x);
+	p.y += 0.11 * queue * queue * sin(u_t * 1.15 + p.x * 2.4) + 0.018 * sin(u_t * 1.15 - 1.0);
+	p.x += 0.05 * nageoire * sin(u_t * 0.9 + 0.8);
+	p.y += 0.03 * nageoire * cos(u_t * 0.9);`,
+	1: `
+	// Méduse : l'ombrelle bat, les tentacules suivent avec du retard.
+	vec2 q = rot(${(-INCLINAISON_MEDUSE).toFixed(3)}) * p.xy;
+	float bas = clamp((0.34 - q.y) / 1.5, 0.0, 1.0);
+	float temps = u_t * 1.5;
+	float battement = sin(temps - bas * 5.0);
+	q.x *= 1.0 + 0.05 * battement * (1.0 - bas);
+	p.z *= 1.0 + 0.05 * battement * (1.0 - bas);
+	q.y += 0.022 * sin(temps + 1.3 - bas * 3.0);
+	q.x += 0.11 * bas * sin(q.y * 5.0 + u_t * 1.1 + p.z * 2.5);
+	p.xy = rot(${INCLINAISON_MEDUSE.toFixed(3)}) * q;`,
+	2: `
+	// Corail : le courant plie surtout le haut.
+	float h = clamp((p.y + 0.8) / 1.6, 0.0, 1.0);
+	p.x += 0.032 * h * h * sin(u_t * 0.7 + p.y * 2.4 + p.z * 5.0);
+	p.y += 0.01 * h * sin(u_t * 0.9 + p.x * 4.0);`,
+	3: `
+	// Pieuvre : une onde parcourt les bras, le manteau respire.
+	float d = length(p.xy);
+	float bras = smoothstep(0.14, 0.9, d) * (1.0 - smoothstep(0.12, 0.3, p.y) * smoothstep(0.42, 0.25, abs(p.x - 0.05)));
+	p.xy = rot(0.17 * bras * sin(u_t * 0.8 - d * 3.6 + 2.0 * p.x)) * p.xy;
+	float manteau = smoothstep(0.2, 0.45, p.y) * smoothstep(0.42, 0.25, abs(p.x - 0.05));
+	p.x = mix(p.x, 0.06 + (p.x - 0.06) * (1.0 + 0.045 * sin(u_t * 1.3)), manteau);
+	p.y += 0.02 * sin(u_t * 0.65);`,
+	5: 'p = galaxie(p, ton);',
+	6: 'p = trouNoir(p, ton, alpha);',
+	7: 'p = pissenlit(p, ton, alpha);',
+	8: 'p = vague(p, ton, alpha);',
+	9: 'p = colibri(p, ton, alpha);',
+	10: 'p = aurore(p, ton, alpha);',
+	11: 'p = flocon(p, ton, alpha);',
+	12: 'p = eclipse(p, ton, alpha);',
+	13: 'p = dunes(p, ton, alpha);',
+	14: 'p = comete(p, ton, alpha);',
+};
+
+/** Fonction qui place un point de la forme A ou B à l'écran, avec le mouvement de cette forme. */
+const placer = (nom: 'A' | 'B', anime: number) => `
+vec2 placer${nom}(vec3 p, inout float ton, inout float alpha) {
+	vec3 place = u_place${nom};
+	bords = vec2(-place.x - 24.0, u_taille.x - place.x + 24.0) / place.z;
+	age = u_ages.${nom === 'A' ? 'x' : 'y'};
+	${MOUVEMENTS[anime]}
+	float lacet = ${anime === 8 || anime > 9 ? '0.0' : '0.11 * sin(u_t * 0.21)'};
+	p.xz = vec2(p.x * cos(lacet) + p.z * sin(lacet), p.z * cos(lacet) - p.x * sin(lacet));
+	return place.xy + vec2(p.x, -p.y) * place.z * (1.0 + 0.12 * p.z);
+}
+`;
+
+/** Près du trou noir, les étoiles du fond sont déviées par effet de lentille. */
+const LENTILLE = (nom: 'A' | 'B', force: string) => `
+		vec2 d = cible - u_place${nom}.xy;
+		float l = length(d) + 0.01;
+		float einstein = 0.4 * u_place${nom}.z;
+		cible = u_place${nom}.xy + d / l * mix(l, 0.5 * (l + sqrt(l * l + 4.0 * einstein * einstein)), ${force});`;
+
+/** La Lune de l'éclipse cache les étoiles du fond. */
+const LUNE = (nom: 'A' | 'B', force: string) => `
+		alpha *= mix(1.0, smoothstep(0.33, 0.36, distance(cible, u_place${nom}.xy) / u_place${nom}.z), ${force});`;
+
+/**
+ * Programme qui fait bouger les particules. Chaque forme a le sien, et chaque passage d'une
+ * forme à l'autre aussi (`b`) : un seul programme pour toutes les formes serait bien plus lent.
+ */
+const simulation = (a: number, b: number | null) => `#version 300 es
 precision highp float;
 layout(location = 0) in vec4 a_a;
 layout(location = 1) in vec4 a_b;
@@ -46,7 +122,6 @@ uniform float u_dt;
 uniform float u_passage;
 uniform bool u_fige;
 uniform float u_clair; // 1 sur un thème clair, 0 sur un thème sombre
-uniform ivec2 u_formes;
 uniform vec3 u_placeA;
 uniform vec3 u_placeB;
 uniform vec4 u_pointeur; // position, vitesse
@@ -56,11 +131,15 @@ uniform float u_souplesse; // réaction au pointeur et aux clics
 uniform vec2 u_dos[8]; // contour actuel de la vague
 uniform vec2 u_creux[8];
 uniform float u_crete; // 0 : houle lisse, 1 : crête chargée d'écume
-uniform vec2 u_bords; // bords de l'écran, dans le repère de la vague
+uniform vec2 u_ages; // secondes depuis le début de l'apparition des formes A et B
 uniform float u_dispersion; // éparpillement de départ, en pixels
 
 out vec4 v_etat;
 out vec4 v_aspect; // ton, opacité, place visée
+
+// Réglés par placerA() ou placerB() pour la forme en cours.
+vec2 bords; // bords gauche et droit de l'écran, dans le repère de la forme
+float age;
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
@@ -112,7 +191,7 @@ vec3 trouNoir(vec3 p, inout float ton, inout float alpha) {
 		// Ombre : pleine sur un thème clair. Sur un fond déjà noir, elle reste vide et
 		// ces particules vont grossir le disque.
 		if (u_clair > 0.5) {
-			ton = 0.0;
+			ton = -1.0; // grains foncés et plus gros, pour une ombre pleine
 			return vec3(p.x * cos(p.y), p.x * sin(p.y), 0.0) / ECHELLE;
 		}
 		depart = pow(p.x / 2.56, 2.0);
@@ -311,7 +390,7 @@ vec3 vague(vec3 p, inout float ton, inout float alpha) {
 		ton = 0.92 + 0.16 * grain;
 	} else {
 		// Mer, d'un bord à l'autre de l'écran, avec la perspective de la surface.
-		float x = mix(u_bords.x, u_bords.y, fract(p.x + u_t * 0.006));
+		float x = mix(bords.x, bords.y, fract(p.x + u_t * 0.006));
 		float prof = 0.19 * p.y;
 		q = vec2(x, -0.375 - prof);
 		q.y += (0.011 * sin(x * 5.0 - u_t * 1.1) + 0.006 * sin(x * 13.0 - u_t * 1.7 + 2.0)) * (1.0 + 5.0 * prof);
@@ -345,51 +424,7 @@ vec3 colibri(vec3 p, inout float ton, inout float alpha) {
 	return vec3(posture * p.xy + vol, p.z);
 }
 
-vec3 animer(vec3 p, int forme, inout float ton, inout float alpha) {
-	if (forme == 0) {
-		// Baleine : l'ondulation croît vers la queue.
-		float queue = clamp((0.45 - p.x) / 1.4, 0.0, 1.0);
-		float nageoire = smoothstep(-0.16, -0.5, p.y) * smoothstep(-0.55, -0.2, p.x);
-		p.y += 0.11 * queue * queue * sin(u_t * 1.15 + p.x * 2.4) + 0.018 * sin(u_t * 1.15 - 1.0);
-		p.x += 0.05 * nageoire * sin(u_t * 0.9 + 0.8);
-		p.y += 0.03 * nageoire * cos(u_t * 0.9);
-	} else if (forme == 1) {
-		// Méduse : l'ombrelle bat, les tentacules suivent avec du retard.
-		vec2 q = rot(${(-INCLINAISON_MEDUSE).toFixed(3)}) * p.xy;
-		float bas = clamp((0.34 - q.y) / 1.5, 0.0, 1.0);
-		float temps = u_t * 1.5;
-		float battement = sin(temps - bas * 5.0);
-		q.x *= 1.0 + 0.05 * battement * (1.0 - bas);
-		p.z *= 1.0 + 0.05 * battement * (1.0 - bas);
-		q.y += 0.022 * sin(temps + 1.3 - bas * 3.0);
-		q.x += 0.11 * bas * sin(q.y * 5.0 + u_t * 1.1 + p.z * 2.5);
-		p.xy = rot(${INCLINAISON_MEDUSE.toFixed(3)}) * q;
-	} else if (forme == 2) {
-		// Corail : le courant plie surtout le haut.
-		float h = clamp((p.y + 0.8) / 1.6, 0.0, 1.0);
-		p.x += 0.032 * h * h * sin(u_t * 0.7 + p.y * 2.4 + p.z * 5.0);
-		p.y += 0.01 * h * sin(u_t * 0.9 + p.x * 4.0);
-	} else if (forme == 3) {
-		// Pieuvre : une onde parcourt les bras, le manteau respire.
-		float d = length(p.xy);
-		float bras = smoothstep(0.14, 0.9, d) * (1.0 - smoothstep(0.12, 0.3, p.y) * smoothstep(0.42, 0.25, abs(p.x - 0.05)));
-		p.xy = rot(0.17 * bras * sin(u_t * 0.8 - d * 3.6 + 2.0 * p.x)) * p.xy;
-		float manteau = smoothstep(0.2, 0.45, p.y) * smoothstep(0.42, 0.25, abs(p.x - 0.05));
-		p.x = mix(p.x, 0.06 + (p.x - 0.06) * (1.0 + 0.045 * sin(u_t * 1.3)), manteau);
-		p.y += 0.02 * sin(u_t * 0.65);
-	} else if (forme == 5) {
-		p = galaxie(p, ton);
-	} else if (forme == 6) {
-		p = trouNoir(p, ton, alpha);
-	} else if (forme == 7) {
-		p = pissenlit(p, ton, alpha);
-	} else if (forme == 8) {
-		p = vague(p, ton, alpha);
-	} else {
-		p = colibri(p, ton, alpha);
-	}
-	return p;
-}
+${PHENOMENES}
 
 /*
  * Éclairage du nom : intensité |Σ E|² de trois ondes sphériques et d'une onde plane de
@@ -416,35 +451,32 @@ float eclairage(vec2 p) {
 	return clamp((dot(E, E) / 16.97 - 0.15) / 0.3, 0.0, 1.0);
 }
 
-vec2 placer(vec3 p, int forme, vec3 place, inout float ton, inout float alpha) {
-	p = animer(p, forme, ton, alpha);
-	float lacet = forme == 8 ? 0.0 : 0.11 * sin(u_t * 0.21);
-	p.xz = vec2(p.x * cos(lacet) + p.z * sin(lacet), p.z * cos(lacet) - p.x * sin(lacet));
-	return place.xy + vec2(p.x, -p.y) * place.z * (1.0 + 0.12 * p.z);
-}
 
+${a === NOM ? '' : placer('A', a)}${b === null ? '' : placer('B', b)}
 void main() {
 	// Quelques particules flottent librement dans tout le héros.
-	bool nom = u_formes.x == ${NOM};
+	const bool nom = ${a === NOM};
 	bool libre = !nom && a_alea.x < 0.025;
 	float retard = 0.55 * a_alea.y + 0.45 * clamp(a_a.y * 0.5 + 0.5, 0.0, 1.0);
-	float m = smoothstep(0.0, 1.0, clamp((u_passage * 1.7 - retard * 0.7), 0.0, 1.0));
+	float m = ${b === null ? '0.0' : 'smoothstep(0.0, 1.0, clamp((u_passage * 1.7 - retard * 0.7), 0.0, 1.0))'};
 
 	float tonA = a_a.w, tonB = a_b.w, alphaA = 1.0, alphaB = 1.0;
 	vec2 cible;
 	float ton;
 	float alpha = 1.0;
 	float route = 0.0;
-	if (nom) {
+	${a === NOM ? `
 		cible = a_a.xy;
 		float lueur = eclairage(cible);
 		// Bord des lettres souligné, grain léger, quelques éclats.
 		float eclat = step(0.96, a_alea.x) * (0.5 + 0.5 * sin(u_t * 1.6 + a_alea.w * 40.0));
 		ton = mix(0.64 + 0.28 * lueur + 0.12 * a_a.z, 0.27 * lueur - 0.08 * a_a.z, u_clair);
-		ton += (a_alea.y - 0.5) * 0.11 + 0.22 * eclat;
-	} else {
-		cible = placer(a_a.xyz, u_formes.x, u_placeA, tonA, alphaA);
-		if (m > 0.0) cible = mix(cible, placer(a_b.xyz, u_formes.y, u_placeB, tonB, alphaB), m);
+		ton += (a_alea.y - 0.5) * 0.11 + 0.22 * eclat;` : `
+		cible = placerA(a_a.xyz, tonA, alphaA);
+		ton = tonA;
+		alpha = alphaA;`}
+	${b === null ? '' : `
+		if (m > 0.0) cible = mix(cible, placerB(a_b.xyz, tonB, alphaB), m);
 		ton = mix(tonA, tonB, m);
 		alpha = mix(alphaA, alphaB, m);
 
@@ -456,8 +488,7 @@ void main() {
 			cos(q.x * 1.6 - u_t * 0.4 + a_alea.w * 2.0) + 0.6 * cos(q.y * 2.3 + a_alea.z * 6.283)
 		);
 		cible += courant * route * 85.0 * (0.4 + a_alea.z);
-		alpha *= 1.0 - 0.45 * route;
-	}
+		alpha *= 1.0 - 0.45 * route;`}
 
 	if (libre) {
 		vec2 depart = vec2(a_alea.z, a_alea.w) * (u_taille + 80.0);
@@ -465,15 +496,8 @@ void main() {
 		cible += 14.0 * vec2(sin(u_t * 0.4 + a_alea.y * 6.283), cos(u_t * 0.33 + a_alea.y * 6.283));
 		ton = 0.55 + 0.45 * a_alea.y;
 		alpha = 0.7;
-		// Près du trou noir, les étoiles du fond sont déviées par effet de lentille.
-		float lentille = (u_formes.x == 6 ? 1.0 - m : 0.0) + (u_formes.y == 6 && u_formes.x != 6 ? m : 0.0);
-		if (lentille > 0.0) {
-			vec3 centre = u_formes.x == 6 ? u_placeA : u_placeB;
-			vec2 d = cible - centre.xy;
-			float l = length(d) + 0.01;
-			float einstein = 0.4 * centre.z;
-			cible = centre.xy + d / l * mix(l, 0.5 * (l + sqrt(l * l + 4.0 * einstein * einstein)), lentille);
-		}
+		${a === 6 ? LENTILLE('A', '1.0 - m') : b === 6 ? LENTILLE('B', 'm') : ''}
+		${a === 12 ? LUNE('A', '1.0 - m') : b === 12 ? LUNE('B', 'm') : ''}
 	}
 
 	vec2 pos = a_etat.xy;
@@ -539,7 +563,8 @@ void main() {
 	vec2 p = a_etat.xy;
 	gl_Position = vec4(p.x / u_taille.x * 2.0 - 1.0, 1.0 - p.y / u_taille.y * 2.0, 0.0, 1.0);
 	float grain = a_alea.w * a_alea.w;
-	gl_PointSize = (1.5 + 1.3 * grain * grain + 0.35 * a_aspect.x) * u_echelle;
+	// Un ton de -1 demande un grain foncé et plus gros.
+	gl_PointSize = (1.5 + 1.3 * grain * grain + 0.35 * max(a_aspect.x, 0.0) + 3.0 * max(-a_aspect.x - 0.5, 0.0)) * u_echelle;
 	if (u_grain > 0.0) gl_PointSize = u_grain;
 	v_carre = u_grain > 0.0 ? 1.0 : 0.0;
 
@@ -605,6 +630,11 @@ function composer(forme: Forme, w: number, h: number, etroit: boolean): [number,
 		if (forme === 'pissenlit') return [w * 0.34, h * 0.76, w * 0.5];
 		if (forme === 'vague') return [w * 0.68, h - w * 0.38, w * 0.76];
 		if (forme === 'colibri') return [w * 0.54, h * 0.775, w * 0.4];
+		if (forme === 'aurore') return [w * 0.5, h * 0.78, h * 0.36];
+		if (forme === 'flocon') return [w * 0.5, h * 0.79, w * 0.43];
+		if (forme === 'eclipse') return [w * 0.5, h * 0.79, w * 0.5];
+		if (forme === 'dunes') return [w * 0.5, h - w * 0.46, w * 0.78];
+		if (forme === 'comete') return [w * 0.5, h * 0.79, w * 0.62];
 		return [w * 0.5, h * 0.79, w * 0.52];
 	}
 	if (forme === 'baleine') {
@@ -627,6 +657,14 @@ function composer(forme: Forme, w: number, h: number, etroit: boolean): [number,
 		return [w * 0.5 + e * 0.5, h - e * 0.5, e];
 	}
 	if (forme === 'colibri') return [w * 0.5, h * 0.745, Math.min(w * 0.3, h * 0.35)];
+	if (forme === 'aurore') return [w * 0.5, h * 0.74, h * 0.5];
+	if (forme === 'flocon') return [w * 0.5, h * 0.775, Math.min(w * 0.3, h * 0.25)];
+	if (forme === 'eclipse') return [w * 0.5, h * 0.765, Math.min(w * 0.4, h * 0.46)];
+	if (forme === 'dunes') {
+		const e = Math.min(w * 0.4, h * 0.46);
+		return [w * 0.5, h - e * 0.58, e];
+	}
+	if (forme === 'comete') return [w * 0.5, h * 0.745, Math.min(w * 0.36, h * 0.5)];
 	// Trou noir : large, sous le texte.
 	return [w * 0.5, h * 0.73, Math.min(w * 0.42, h * 0.62)];
 }
@@ -637,15 +675,26 @@ function programme(gl: WebGL2RenderingContext, sommets: string, fragments: strin
 		const s = gl.createShader(type)!;
 		gl.shaderSource(s, source);
 		gl.compileShader(s);
-		if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
 		gl.attachShader(p, s);
 	}
 	if (sorties) gl.transformFeedbackVaryings(p, sorties, gl.INTERLEAVED_ATTRIBS);
 	gl.linkProgram(p);
-	if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'programme');
+	// Demander l'état d'un programme bloque la page jusqu'à la fin de sa compilation : on
+	// attend donc la première utilisation, et `pret` permet de savoir sans bloquer.
+	const parallele = gl.getExtension('KHR_parallel_shader_compile');
+	let verifie = false;
 	const lieux = new Map<string, WebGLUniformLocation | null>();
 	return {
-		p,
+		pret: () => !parallele || Boolean(gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR)),
+		activer: () => {
+			if (!verifie && !gl.getProgramParameter(p, gl.LINK_STATUS)) {
+				const journaux = gl.getAttachedShaders(p)?.map((s) => gl.getShaderInfoLog(s)) ?? [];
+				throw new Error([gl.getProgramInfoLog(p), ...journaux].filter(Boolean).join('\n'));
+			}
+			verifie = true;
+			gl.useProgram(p);
+		},
+		supprimer: () => gl.deleteProgram(p),
 		u: (nom: string) => {
 			if (!lieux.has(nom)) lieux.set(nom, gl.getUniformLocation(p, nom));
 			return lieux.get(nom)!;
@@ -658,7 +707,15 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 	if (!contexte || contexte.isContextLost()) return null;
 	const gl = contexte;
 
-	const sim = programme(gl, SIMULATION, RIEN, ['v_etat', 'v_aspect']);
+	const programmes = new Map<string, ReturnType<typeof programme>>();
+	/** Programme d'une forme, ou du passage de `a` à `b`. La compilation démarre au premier appel. */
+	const obtenir = (a: number, b: number | null = null) => {
+		const cle = `${a}:${b}`;
+		let p = programmes.get(cle);
+		if (!p) programmes.set(cle, (p = programme(gl, simulation(a, b), RIEN, ['v_etat', 'v_aspect'])));
+		return p;
+	};
+	let sim = obtenir(NOM);
 	const rendu = programme(gl, RENDU_SOMMETS, RENDU_FRAGMENTS);
 
 	const tampon = (donnees: Float32Array, usage: number) => {
@@ -713,19 +770,34 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 	const couleurs = new Float32Array(12);
 
 	const demandes = new Set<number>();
-	const charger = async (k: number) => {
+	const charger = async (k: number, precedente?: number) => {
+		obtenir(SEQUENCE[k].anime);
+		if (precedente !== undefined) obtenir(SEQUENCE[precedente].anime, SEQUENCE[k].anime);
 		if (demandes.has(k)) return;
 		demandes.add(k);
 		const nuage = await demander(SEQUENCE[k].forme, n);
 		if (!vivant || gl.isContextLost()) return;
 		formes[k] = tampon(nuage, gl.STATIC_DRAW);
 	};
-	const apres = (k: number) => (k + 1) % SEQUENCE.length;
+	// Tirage sans remise : aucune forme ne revient avant que toutes soient passées.
+	let tirage = SEQUENCE.map((_, k) => k).filter((k) => k !== courante);
+	const tirer = () => {
+		if (!tirage.length) tirage = SEQUENCE.map((_, k) => k);
+		const choix = tirage.filter((k) => k !== courante);
+		const k = choix[Math.floor(Math.random() * choix.length)];
+		tirage = tirage.filter((autre) => autre !== k);
+		return k;
+	};
+	let suivante = tirer();
+	let arrivee = SEQUENCE[courante].passage; // durée du passage vers la forme courante
 	// Chaque forme est préparée pendant que la précédente est à l'écran. Une seule
 	// suffit si les animations sont réduites.
 	const pret = charger(courante);
-	if (!reduit) pret.then(() => charger(apres(courante)));
+	if (!reduit) pret.then(() => charger(suivante, courante));
 	let clair = true;
+	/** La forme `k` peut-elle remplacer la forme courante ? */
+	const prete = (k: number) =>
+		formes[k] && obtenir(SEQUENCE[k].anime).pret() && obtenir(SEQUENCE[courante].anime, SEQUENCE[k].anime).pret();
 
 	/** Avance un lot de `dt`, d'une forme `a` vers une forme `b`. */
 	function simuler(lot: Lot, dt: number, fige: boolean, a: WebGLBuffer | null, b: WebGLBuffer | null) {
@@ -763,8 +835,10 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 		for (let i = 0; i < pas; i++) simuler(lot, dt / pas, false, a, b);
 	}
 
-	function reglages() {
-		gl.useProgram(sim.p);
+	/** Choisit le programme et lui donne les réglages communs. */
+	function activer(p: ReturnType<typeof programme>) {
+		sim = p;
+		sim.activer();
 		gl.uniform2f(sim.u('u_taille'), w, h);
 		gl.uniform1f(sim.u('u_t'), temps);
 		gl.uniform1f(sim.u('u_clair'), clair ? 1 : 0);
@@ -776,36 +850,33 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 	}
 
 	function avancerFormes(dt: number) {
-		const suivante = apres(courante);
 		const etape = SEQUENCE[courante];
-		const autre = formes[suivante] ? suivante : courante;
+		const enPassage = depuis > etape.pause && prete(suivante);
+		const autre = enPassage ? suivante : courante;
+		activer(obtenir(etape.anime, enPassage ? SEQUENCE[autre].anime : null));
 		gl.uniform1f(sim.u('u_passage'), Math.min(1, Math.max(0, (depuis - etape.pause) / etape.passage)));
 		gl.uniform1f(sim.u('u_souplesse'), 1);
 		gl.uniform1f(sim.u('u_dispersion'), 0);
-		gl.uniform2i(sim.u('u_formes'), etape.anime, SEQUENCE[autre].anime);
 		gl.uniform3fv(sim.u('u_placeA'), composer(etape.forme, w, h, etroit));
 		gl.uniform3fv(sim.u('u_placeB'), composer(SEQUENCE[autre].forme, w, h, etroit));
+		// Une forme commence à évoluer pendant que ses particules se rassemblent.
+		const ages = [arrivee + depuis, Math.max(0, depuis - etape.pause)];
+		gl.uniform2f(sim.u('u_ages'), ages[0], ages[1]);
 		if (etape.forme === 'vague' || SEQUENCE[autre].forme === 'vague') {
-			// La vague se lève pendant que les particules se rassemblent.
-			const avant = SEQUENCE[(courante + SEQUENCE.length - 1) % SEQUENCE.length].passage;
-			const age = etape.forme === 'vague' ? avant + depuis : Math.max(0, depuis - etape.pause);
-			const v = etatVague(age);
-			const [x, , e] = composer('vague', w, h, etroit);
+			const v = etatVague(etape.forme === 'vague' ? ages[0] : ages[1]);
 			gl.uniform2fv(sim.u('u_dos'), v.dos);
 			gl.uniform2fv(sim.u('u_creux'), v.creux);
 			gl.uniform1f(sim.u('u_crete'), v.crete);
-			gl.uniform2f(sim.u('u_bords'), -x / e - 0.05, (w - x) / e + 0.05);
 		}
 		avancer(fond, dt, formes[courante], formes[autre]);
 	}
 
 	function avancerNom(dt: number) {
 		if (!lettres) return;
-		gl.uniform1f(sim.u('u_passage'), 0);
+		activer(obtenir(NOM));
 		// Le nom réagit moins que les formes, pour rester lisible.
 		gl.uniform1f(sim.u('u_souplesse'), 0.7);
 		gl.uniform1f(sim.u('u_dispersion'), dispersion);
-		gl.uniform2i(sim.u('u_formes'), NOM, NOM);
 		avancer(lettres, dt, placesNom, placesNom);
 		dispersion = 0;
 	}
@@ -884,14 +955,19 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 			if (forme && debut < 0) debut = temps;
 			temps += dt;
 			if (!reduit && forme) {
-				// La forme suivante attend que son nuage soit prêt.
-				const suivante = apres(courante);
-				const { pause, passage } = SEQUENCE[courante];
-				if (depuis < pause || formes[suivante]) depuis += dt;
+				// La forme suivante attend que son nuage et ses programmes soient prêts.
+				const { anime, pause, passage } = SEQUENCE[courante];
+				if (depuis < pause || prete(suivante)) depuis += dt;
 				if (depuis >= pause + passage) {
+					// Le programme de ce passage ne resservira pas de sitôt.
+					const cle = `${anime}:${SEQUENCE[suivante].anime}`;
+					programmes.get(cle)?.supprimer();
+					programmes.delete(cle);
 					courante = suivante;
+					arrivee = passage;
 					depuis = 0;
-					charger(apres(courante));
+					suivante = tirer();
+					charger(suivante, courante);
 				}
 			}
 			const cible = pointeur.actif ? 0.55 + 0.45 * Math.min(1, Math.hypot(pointeur.vx, pointeur.vy) / 400) : 0;
@@ -902,7 +978,6 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 			for (const onde of ondes) onde.age += dt;
 			while (ondes.length && ondes[0].age > 3.4) ondes.shift();
 
-			reglages();
 			if (forme) avancerFormes(dt);
 			avancerNom(dt);
 
@@ -911,7 +986,7 @@ export function creerParticules(canvas: HTMLCanvasElement, n: number, reduit: bo
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.enable(gl.BLEND);
 			gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-			gl.useProgram(rendu.p);
+			rendu.activer();
 			gl.uniform2f(rendu.u('u_taille'), w, h);
 			gl.uniform1f(rendu.u('u_echelle'), dpr * (etroit ? 0.82 : Math.min(1.35, Math.max(0.9, h / 900))));
 			gl.uniform3fv(rendu.u('u_couleurs'), couleurs);
