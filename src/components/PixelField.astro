@@ -1,37 +1,20 @@
 ---
-// Fond animé du héros : des milliers de particules forment tour à tour une baleine,
-// une méduse et un corail (WebGL, voir scripts/particules.ts). Par-dessus, le nom en
-// pixels est éclairé par l'interférence de trois ondes sphériques avec une onde plane.
+// Fond animé du héros : des milliers de particules forment tour à tour des animaux, une
+// galaxie et un trou noir (voir scripts/particules.ts). Le nom, dessiné
+// dans une police matricielle, est fait des mêmes particules. Il est éclairé par une
+// interférence d'ondes, que les clics viennent perturber.
 // Les particules s'effacent derrière les éléments [data-pf-quiet].
 ---
 
 <canvas class="particles" aria-hidden="true"></canvas>
-<canvas class="pixel-field" aria-hidden="true"></canvas>
 
 <style>
-	.particles,
-	.pixel-field {
+	.particles {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
-	}
-
-	.pixel-field {
-		animation: warmup 1.2s ease-out both;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.pixel-field {
-			animation: none;
-		}
-	}
-
-	@keyframes warmup {
-		from {
-			opacity: 0;
-		}
 	}
 </style>
 
@@ -40,7 +23,6 @@
 	import { blockSize, cells, narrowLines } from '../scripts/pixel-font';
 
 	type RGB = [number, number, number];
-	type NamePixel = { x: number; y: number; delay: number };
 
 	let stop: (() => void) | undefined;
 
@@ -50,17 +32,13 @@
 		const n = parseInt(h.slice(0, 6), 16);
 		return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [128, 128, 128];
 	};
-	const mixRGB = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => v + (b[i] - v) * t) as RGB;
-	const mix = (a: RGB, b: RGB, t: number): string => `rgb(${mixRGB(a, b, t).map(Math.round).join(',')})`;
 
 	function start() {
 		stop?.();
-		const canvas = document.querySelector<HTMLCanvasElement>('.pixel-field');
-		const fond = document.querySelector<HTMLCanvasElement>('.particles');
+		const canvas = document.querySelector<HTMLCanvasElement>('.particles');
 		const host = canvas?.parentElement;
 		const anchor = host?.querySelector<HTMLElement>('[data-pf-name]');
-		const ctx = canvas?.getContext('2d');
-		if (!canvas || !fond || !host || !anchor || !ctx) return;
+		if (!canvas || !host || !anchor) return;
 
 		const name = anchor.dataset.pfName ?? '';
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,88 +46,31 @@
 		// Moins de particules sur les petits écrans et les appareils modestes.
 		const modeste = (navigator.hardwareConcurrency || 4) <= 4;
 		const nombre = narrowQuery.matches ? 26000 : modeste ? 45000 : 85000;
-		const particules = creerParticules(fond, nombre, reduced);
-		const white: RGB = [255, 255, 255];
-		const maxLevel = 31;
+		const particules = creerParticules(canvas, nombre, reduced);
+		if (!particules) {
+			// Sans WebGL 2, le nom s'affiche en texte.
+			anchor.textContent = name;
+			return;
+		}
 
-		let dpr = 1;
-		const finesse = 2; // cellules par pixel de la police, sur chaque côté
-		let pitch = 10; // en pixels physiques
-		let gap = 1;
-		let namePixels: NamePixel[] = [];
-		let palette = readPalette();
-		const pointer = { x: -Infinity, y: -Infinity };
-		const ripples: { x: number; y: number; start: number; click: boolean }[] = [];
-		// Un clic lance une seule onde circulaire, comme une goutte d'eau : un
-		// paquet d'onde court (une crête) qui s'éloigne à vitesse constante.
-		const rippleWavelength = 70; // en pixels CSS
-		const rippleSpeed = 200; // en pixels CSS par seconde
-		const rippleWidth = 0.42 * rippleWavelength; // largeur du paquet
-		const rippleDuration = 3400;
-
-		// Même longueur d'onde pour les trois sources et l'onde plane de référence.
-		// On agrandit les franges à l'échelle de l'écran. Les phases relatives
-		// évoluent lentement pour rendre le mouvement visible.
-		const wavelength = 132; // en pixels CSS
-		const reference = 2;
-		const sources = [
-			{ x: -0.35, y: 0.12, phaseRate: 1.4, amp: 0.64, phase: 0 },
-			{ x: 0.82, y: 1.4, phaseRate: 1.55, amp: 1.16, phase: 1.7 },
-			{ x: 1.3, y: 0.25, phaseRate: 1.25, amp: 0.32, phase: 3.8 },
-		];
-		const peakIntensity = (reference + sources.reduce((sum, source) => sum + source.amp, 0)) ** 2;
-		const t0 = performance.now();
 		let raf = 0;
-		let lastFrame = 0;
 		let lastTick = 0;
 		let visible = true;
 
 		function readPalette() {
 			const css = getComputedStyle(document.documentElement);
-			const light = css.colorScheme === 'light';
-			const bg = hex(css.getPropertyValue('--bg-deep'));
-			const lum = Math.round(0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]);
-			const neutral: RGB = [lum, lum, lum];
-			const ink: RGB = light ? [0, 0, 0] : white;
-			const dim = mixRGB(neutral, ink, light ? 0.94 : 0.38);
-			particules?.couleurs([0, 1, 2, 3].map((i) => hex(css.getPropertyValue(`--grain-${i}`))));
-			return {
-				light,
-				name: Array.from({ length: maxLevel + 1 }, (_, level) => mix(dim, white, level / maxLevel)),
-			};
+			particules!.couleurs(
+				[0, 1, 2, 3].map((i) => hex(css.getPropertyValue(`--grain-${i}`))),
+				css.colorScheme === 'light',
+			);
 		}
 
 		function layout() {
 			const rect = host!.getBoundingClientRect();
-			dpr = Math.min(window.devicePixelRatio || 1, 2);
-			ripples.length = 0;
-			canvas!.width = Math.max(1, Math.round(rect.width * dpr));
-			canvas!.height = Math.max(1, Math.round(rect.height * dpr));
-
-			const lines = narrowQuery.matches ? narrowLines(name) : [name];
-			const { cols, rows } = blockSize(lines);
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			const a = anchor!.getBoundingClientRect();
-			pitch = Math.max(1, Math.floor((a.width * dpr) / (cols * finesse)));
-			gap = Math.min(pitch * 0.4, Math.max(1, Math.round(pitch * 0.12)));
 
-			// Seules les cellules de la police sont dessinées sous forme de carrés.
-			const nameX = (a.left - rect.left) * dpr + (a.width * dpr - pitch * cols * finesse) / 2;
-			const nameY = (a.top - rect.top) * dpr + (a.height * dpr - pitch * rows * finesse) / 2;
-			namePixels = [];
-			for (const { c, r } of cells(lines)) {
-				const delay = reduced ? 0 : 200 + 850 * (c / cols) + 180 * (r / rows);
-				for (let dr = 0; dr < finesse; dr++) {
-					for (let dc = 0; dc < finesse; dc++) {
-						namePixels.push({
-							x: Math.round(nameX + (c * finesse + dc) * pitch),
-							y: Math.round(nameY + (r * finesse + dr) * pitch),
-							delay,
-						});
-					}
-				}
-			}
-
-			// Zones où les particules s'effacent : le texte, puis le nom, plus légèrement.
+			// Zones où les particules s'effacent : le texte, puis le nom.
 			const zone = (el: Element, min: number, marge: number) => {
 				const q = el.getBoundingClientRect();
 				return {
@@ -160,121 +81,56 @@
 					min,
 				};
 			};
-			particules?.taille(rect.width, rect.height, dpr, narrowQuery.matches, [
-				...Array.from(host!.querySelectorAll('[data-pf-quiet]'), (el) => zone(el, 0.1, 24)),
-				zone(anchor!, 0.25, 16),
+			particules!.taille(rect.width, rect.height, dpr, narrowQuery.matches, [
+				...Array.from(host!.querySelectorAll('[data-pf-quiet]'), (el) => zone(el, 0.08, 24)),
+				zone(anchor!, 0.12, 16),
 			]);
-		}
 
-		function draw(now: number) {
-			const elapsed = now - t0;
-			const t = reduced ? 0 : (elapsed / 1000) * 0.55;
-			const W = canvas!.width;
-			const H = canvas!.height;
-
-			const depth = 0.75 * Math.hypot(W, H);
-			const k = (2 * Math.PI) / (wavelength * dpr);
-			const waves = sources.map((source) => ({
-				x: W * source.x,
-				y: H * source.y,
-				amp: source.amp * depth,
-				phase: source.phase - source.phaseRate * t,
-			}));
-
-			// Le clic produit une onde plus marquée que le survol.
-			while (ripples.length && now - ripples[0].start >= rippleDuration) ripples.shift();
-			const kr = (2 * Math.PI) / rippleWavelength;
-			const fronts = ripples.map(({ x, y, start }) => {
-				const age = Math.max(0, now - start);
-				return {
-					x,
-					y,
-					radius: rippleSpeed * (age / 1000),
-					amp: 2.6 * (1 - age / rippleDuration) ** 2,
-				};
-			});
-
-			// Champ scalaire complexe dans le plan d'observation. L'amplitude de
-			// chaque onde sphérique décroît en 1/r. L'intensité est |Σ E|².
-			function intensity(x: number, y: number) {
-				let real = reference;
-				let imaginary = 0;
-				for (const wave of waves) {
-					const dx = x - wave.x;
-					const dy = y - wave.y;
-					const r = Math.sqrt(dx * dx + dy * dy + depth * depth);
-					const phase = k * (r - depth) + wave.phase;
-					const amplitude = wave.amp / r;
-					real += amplitude * Math.cos(phase);
-					imaginary += amplitude * Math.sin(phase);
-				}
-
-				// Onde du clic : E = a e^{-u²/2σ²} e^{iku} / √d, avec u = d - ct.
-				// Elle s'ajoute au même champ complexe que les autres : elle interfère
-				// avec elles et avec les autres cercles qu'elle croise.
-				for (const front of fronts) {
-					const dx = x - front.x;
-					const dy = y - front.y;
-					const d = Math.sqrt(dx * dx + dy * dy) / dpr;
-					const u = d - front.radius;
-					if (Math.abs(u) > 3 * rippleWidth) continue;
-					const a = (front.amp * Math.exp(-(u * u) / (2 * rippleWidth * rippleWidth))) / Math.sqrt(1 + d / rippleWavelength);
-					real += a * Math.cos(kr * u);
-					imaginary += a * Math.sin(kr * u);
-				}
-				return (real * real + imaginary * imaginary) / peakIntensity;
+			// Chaque cellule de la police est un carré de grains jointifs. Tout est calé sur
+			// les pixels physiques, pour des lettres nettes.
+			const lines = narrowQuery.matches ? narrowLines(name) : [name];
+			const { cols, rows } = blockSize(lines);
+			const dispo = Math.min(a.width / cols, a.height / rows) * dpr;
+			let grain = 2;
+			let cote = 4;
+			for (const taille of [2, 3, 4, 5, 6]) {
+				const c = Math.min(7, Math.floor(dispo / taille));
+				if (c >= 3 && c * taille > cote * grain) [grain, cote] = [taille, c];
 			}
-
-			ctx!.clearRect(0, 0, W, H);
-			const nameBuckets: NamePixel[][] = palette.name.map(() => []);
-			const hoverR = pitch * finesse * 1.6;
-			const size = pitch - gap;
-			// Sur fond clair, la lumière reste au centre du carré pour garder un contour sombre.
-			const inset = palette.light ? Math.min(1, size * 0.22) : 0;
-			const lightSize = size - 2 * inset;
-			ctx!.fillStyle = palette.name[0];
-			for (const pixel of namePixels) {
-				if (elapsed < pixel.delay) continue;
-				if (palette.light) ctx!.fillRect(pixel.x, pixel.y, size, size);
-				const cx = pixel.x + size / 2;
-				const cy = pixel.y + size / 2;
-				const brightness = Math.min(1, Math.max(0, (intensity(cx, cy) - 0.15) / 0.30));
-				const flash = elapsed - pixel.delay < 140 && !reduced;
-				const near = Math.hypot(cx - pointer.x, cy - pointer.y) < hoverR;
-				const level = flash || near ? maxLevel : Math.round(brightness * maxLevel);
-				nameBuckets[level].push(pixel);
-			}
-
-			nameBuckets.forEach((bucket, level) => {
-				if (!bucket.length) return;
-				ctx!.fillStyle = palette.name[level];
-				ctx!.beginPath();
-				for (const pixel of bucket) {
-					ctx!.rect(pixel.x + inset, pixel.y + inset, lightSize, lightSize);
+			const cellule = grain * cote;
+			const x0 = Math.round((a.left - rect.left + a.width / 2) * dpr - (cellule * cols) / 2);
+			const y0 = Math.round((a.top - rect.top + a.height / 2) * dpr - (cellule * rows) / 2);
+			const allumees = cells(lines);
+			const pleines = new Set(allumees.map(({ c, r }) => `${c},${r}`));
+			const places: number[] = [];
+			for (const { c, r } of allumees) {
+				const vide = (dc: number, dr: number) => !pleines.has(`${c + dc},${r + dr}`);
+				const [g, d, h, b] = [vide(-1, 0), vide(1, 0), vide(0, -1), vide(0, 1)];
+				for (let j = 0; j < cote; j++) {
+					for (let i = 0; i < cote; i++) {
+						const bord = (g && i === 0) || (d && i === cote - 1) || (h && j === 0) || (b && j === cote - 1);
+						places.push(
+							(x0 + c * cellule + (i + 0.5) * grain) / dpr,
+							(y0 + r * cellule + (j + 0.5) * grain) / dpr,
+							bord ? 1 : 0,
+						);
+					}
 				}
-				ctx!.fill();
-			});
+			}
+			particules!.nom(Float32Array.from(places), grain / dpr);
 		}
 
 		function loop(now: number) {
 			raf = 0;
 			if (!visible || document.hidden) return;
 			// Après une pause (onglet caché), l'animation reprend où elle était.
-			particules?.dessiner(lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0);
+			particules!.dessiner(lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0);
 			lastTick = now;
-			// Le nom change lentement : environ 40 images/s suffisent.
-			if (now - lastFrame > 24) {
-				lastFrame = now;
-				draw(now);
-			}
 			raf = requestAnimationFrame(loop);
 		}
 
 		/** Dessine une image tout de suite (redimensionnement, thème, animations réduites). */
-		function render() {
-			draw(performance.now());
-			particules?.dessiner(0);
-		}
+		const render = () => particules.dessiner(0);
 
 		const play = () => {
 			if (reduced || raf) return;
@@ -282,35 +138,16 @@
 			raf = requestAnimationFrame(loop);
 		};
 
-		const onPointer = (e: MouseEvent) => {
-			const click = e.type === 'click';
-			if (click && (reduced || e.detail === 0)) return;
+		const position = (e: MouseEvent): [number, number] => {
 			const rect = canvas.getBoundingClientRect();
-			const x = (e.clientX - rect.left) * dpr;
-			const y = (e.clientY - rect.top) * dpr;
-			if (!click) {
-				pointer.x = x;
-				pointer.y = y;
-				particules?.pointeur(x / dpr, y / dpr);
-			}
-			const now = performance.now();
-			if (reduced) {
-				draw(now);
-				return;
-			}
-			// Seul le clic crée une onde. Le survol éclaire le nom et écarte les particules.
-			if (!click) return;
-			particules?.onde(x / dpr, y / dpr);
-			ripples.push({ x, y, start: now, click });
-			if (ripples.length > 6) ripples.shift();
+			return [e.clientX - rect.left, e.clientY - rect.top];
 		};
-		const onLeave = () => {
-			pointer.x = -Infinity;
-			pointer.y = -Infinity;
-			particules?.quitter();
-			if (reduced) draw(performance.now());
+		const onMove = (e: PointerEvent) => particules.pointeur(...position(e));
+		// Un clic lance une onde circulaire. Les activations au clavier sont ignorées.
+		const onClick = (e: MouseEvent) => {
+			if (e.detail > 0) particules.onde(...position(e));
 		};
-		const onVisibility = () => play();
+		const onLeave = () => particules.quitter();
 
 		const io = new IntersectionObserver(([entry]) => {
 			visible = entry.isIntersecting;
@@ -321,22 +158,26 @@
 			render();
 		});
 		const themeObserver = new MutationObserver(() => {
-			palette = readPalette();
+			readPalette();
 			render();
 		});
 
+		readPalette();
 		layout();
 		render();
-		if (reduced) particules?.pret.then(render);
+		if (reduced) particules.pret.then(render);
 		io.observe(host);
 		ro.observe(host);
 		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-		host.addEventListener('pointermove', onPointer, { passive: true });
-		host.addEventListener('click', onPointer);
-		host.addEventListener('pointerleave', onLeave);
-		document.addEventListener('visibilitychange', onVisibility);
+		if (!reduced) {
+			host.addEventListener('pointermove', onMove, { passive: true });
+			host.addEventListener('click', onClick);
+			host.addEventListener('pointerleave', onLeave);
+		}
+		document.addEventListener('visibilitychange', play);
 		// Les polices peuvent changer la position du texte.
 		document.fonts?.ready.then(() => {
+			if (!stop) return;
 			layout();
 			render();
 		});
@@ -348,11 +189,11 @@
 			io.disconnect();
 			ro.disconnect();
 			themeObserver.disconnect();
-			host.removeEventListener('pointermove', onPointer);
-			host.removeEventListener('click', onPointer);
+			host.removeEventListener('pointermove', onMove);
+			host.removeEventListener('click', onClick);
 			host.removeEventListener('pointerleave', onLeave);
-			document.removeEventListener('visibilitychange', onVisibility);
-			particules?.arreter();
+			document.removeEventListener('visibilitychange', play);
+			particules.arreter();
 			stop = undefined;
 		};
 	}

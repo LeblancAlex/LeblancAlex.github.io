@@ -1,12 +1,23 @@
-// Nuages de points des formes du héros : méduse, corail et baleine.
+// Nuages de points des formes du héros : animaux, galaxie, trou noir.
 //
 // Chaque générateur retourne exactement `n` points (x, y, z, ton) :
 //   - x vers la droite, y vers le haut, z vers l'observateur, environ dans [-1, 1] ;
 //   - ton : 0 = encre la plus foncée, 1 = blanc.
+// Exceptions : la galaxie, le trou noir, le pissenlit et la vague donnent des paramètres
+// (rayon et angle dans le disque, numéro de la graine), que le programme de particules.ts convertit en positions.
 // Les générateurs sont déterministes : la même graine donne la même forme.
 
 export type Nuage = Float32Array;
-export type Forme = 'meduse' | 'corail' | 'baleine';
+export type Forme =
+	| 'meduse'
+	| 'corail'
+	| 'baleine'
+	| 'pieuvre'
+	| 'galaxie'
+	| 'trou-noir'
+	| 'pissenlit'
+	| 'vague'
+	| 'colibri';
 
 type V3 = [number, number, number];
 type Alea = () => number;
@@ -150,8 +161,8 @@ function finir(points: number[], n: number, rnd: Alea): Nuage {
 
 /* ----- Méduse ----- */
 
-/** Inclinaison de l'axe de la méduse (l'ombrelle pointe vers le haut, à droite). */
-export const INCLINAISON_MEDUSE = -0.42;
+/** Inclinaison de l'axe de la méduse, qui nage vers la droite et traîne ses tentacules. */
+export const INCLINAISON_MEDUSE = -0.92;
 
 function meduse(n: number, rnd: Alea): Nuage {
 	const cotes = 15;
@@ -484,8 +495,10 @@ function baleine(n: number, rnd: Alea): Nuage {
 			rnd,
 		);
 	};
+	const debutNageoire = out.length;
 	const epaule = peau(0.27, 0.31);
-	nageoire(add(epaule, [0, 0.01, 0.02]), add(epaule, [-0.1, -0.36, 0.2]), add(epaule, [-0.52, -0.52, 0.26]), unit([-0.86, 0.42, 0]), 0.17, 0.1, 0.2);
+	nageoire(add(epaule, [0, 0.01, 0.02]), add(epaule, [-0.1, -0.36, 0.2]), add(epaule, [-0.52, -0.52, 0.26]), unit([-0.86, 0.42, 0]), 0.17, 0.125, 0.2);
+	const finNageoire = out.length;
 	const epaule2 = peau(0.25, 0.6);
 	nageoire(add(epaule2, [0.02, 0.03, -0.12]), add(epaule2, [0.14, -0.2, -0.2]), add(epaule2, [0.02, -0.46, -0.24]), unit([-0.95, -0.1, 0]), 0.13, 0.045, 0.3);
 
@@ -532,7 +545,26 @@ function baleine(n: number, rnd: Alea): Nuage {
 		);
 	}
 
-	const visibles = masquer(out, 0.02, 0.075);
+	// La nageoire proche bouge devant le corps. On ne retire donc le corps que sous le
+	// milieu de la nageoire, sinon son mouvement découvrirait un vide.
+	const proche = out.slice(debutNageoire, finNageoire);
+	const reste = [...out.slice(0, debutNageoire), ...out.slice(finNageoire)];
+	const pas = 0.016;
+	const cle = (x: number, y: number) => Math.floor(x / pas) * 4096 + Math.floor(y / pas);
+	const couvert = new Set<number>();
+	for (let i = 0; i < proche.length; i += 4) couvert.add(cle(proche[i], proche[i + 1]));
+	const sousNageoire = (x: number, y: number) => {
+		for (let i = -3; i <= 3; i++) {
+			for (let j = -3; j <= 3; j++) if (!couvert.has(cle(x + i * pas, y + j * pas))) return false;
+		}
+		return true;
+	};
+	const visibles = proche;
+	const corpsVisible = masquer(reste, 0.02, 0.075);
+	for (let i = 0; i < corpsVisible.length; i += 4) {
+		if (sousNageoire(corpsVisible[i], corpsVisible[i + 1])) continue;
+		visibles.push(corpsVisible[i], corpsVisible[i + 1], corpsVisible[i + 2], corpsVisible[i + 3]);
+	}
 
 	// Œil.
 	const oeil = peau(0.205, 0.335);
@@ -545,7 +577,368 @@ function baleine(n: number, rnd: Alea): Nuage {
 	return finir(visibles, n, rnd);
 }
 
-const generateurs: Record<Forme, (n: number, rnd: Alea) => Nuage> = { meduse, corail, baleine };
+/* ----- Pieuvre ----- */
 
-export const creerForme = (forme: Forme, n: number) =>
-	generateurs[forme](n, mulberry({ meduse: 11, corail: 29, baleine: 5 }[forme]));
+function pieuvre(n: number, rnd: Alea): Nuage {
+	const out: number[] = [];
+
+	// Manteau et tête : surface de révolution autour d'un axe un peu penché.
+	const profil = courbe([[0, 0.01], [0.045, 0.115], [0.14, 0.165], [0.27, 0.15], [0.45, 0.205], [0.68, 0.25], [0.86, 0.2], [0.96, 0.1], [1, 0.012]]);
+	const axe = (t: number): V3 => [0.13 * t * t, 0.02 + 0.62 * t, -0.1 * t];
+	const tete = (u: number, v: number): V3 => {
+		const a = v * TAU;
+		const c = axe(u);
+		const ru = profil(u);
+		return [c[0] + ru * Math.cos(a), c[1], c[2] + ru * Math.sin(a)];
+	};
+	semer(
+		out,
+		{
+			poids: 1,
+			at: tete,
+			look: (u, v, nz0) => {
+				const nz = -nz0;
+				if (nz < -0.05) return { ton: 0, densite: 0 };
+				const bord = Math.pow(1 - clamp(nz), 2.4);
+				// Peau tachetée.
+				const taches = Math.sin(u * 31 + 3 * Math.sin(v * 40)) * Math.sin(v * 53 + 2 * Math.sin(u * 23));
+				return { ton: 0.12 + 0.12 * u + 0.62 * bord + 0.3 * smooth(0.45, 0.85, taches), densite: 0.8 + 0.8 * bord };
+			},
+		},
+		n * 0.3,
+		rnd,
+	);
+
+	// Bras : la courbure croît vers la pointe, ce qui enroule l'extrémité en spirale.
+	const bras = [
+		{ a: 14, l: 1.12, c: 1.0, z: -0.1 },
+		{ a: -16, l: 1.32, c: 0.9, z: 0.06 },
+		{ a: -46, l: 1.06, c: -0.95, z: 0.16 },
+		{ a: -74, l: 0.84, c: 1.25, z: 0.24 },
+		{ a: 252, l: 0.88, c: -1.2, z: 0.2 },
+		{ a: 224, l: 1.08, c: 0.95, z: 0.12 },
+		{ a: 197, l: 1.34, c: -0.92, z: 0.02 },
+		{ a: 165, l: 1.1, c: -1.05, z: -0.14 },
+	];
+	const longueurs = bras.reduce((t, b) => t + b.l, 0);
+	for (const b of bras) {
+		const etapes = 240;
+		const ligne: { p: V3; a: number }[] = [];
+		const ph = rnd() * TAU;
+		let a = (b.a * Math.PI) / 180;
+		let x = 0.09 * Math.cos(a);
+		let y = 0.03 + 0.05 * Math.sin(a);
+		for (let i = 0; i <= etapes; i++) {
+			const s = i / etapes;
+			ligne.push({ p: [x, y, b.z * smooth(0, 0.35, s) + 0.05 * Math.sin(s * 7 + ph)], a });
+			const ds = b.l / etapes;
+			const onde = 1.5 * Math.sin(s * 8 + ph) * (1 - s);
+			a += ((b.c * (0.95 / (1.05 - s) + 3.2 * s * s - 1.1 * (1 - s))) / b.l + onde) * ds;
+			x += Math.cos(a) * ds;
+			y += Math.sin(a) * ds;
+		}
+		const en = (s: number) => {
+			const f = clamp(s) * etapes;
+			const i = Math.min(etapes - 1, Math.floor(f));
+			const t = f - i;
+			return {
+				p: add(ligne[i].p, sub(ligne[i + 1].p, ligne[i].p), t),
+				a: lerp(ligne[i].a, ligne[i + 1].a, t),
+			};
+		};
+		const rayon = (s: number) => 0.004 + 0.072 * Math.pow(1 - s, 0.85) * (1 + 0.25 * smooth(0.12, 0, s));
+		// Point du tube : v = 0 du côté intérieur de la spirale (celui des ventouses).
+		const sens = Math.sign(b.c);
+		const tube = (s: number, v: number): V3 => {
+			const c = en(s);
+			const t = v * TAU;
+			const k = rayon(s);
+			return add(c.p, [-Math.sin(c.a) * sens * Math.cos(t), Math.cos(c.a) * sens * Math.cos(t), Math.sin(t)], k);
+		};
+		semer(
+			out,
+			{
+				poids: 1,
+				at: tube,
+				look: (s, v, nz0) => {
+					const nz = nz0 * sens;
+					if (nz < -0.05) return { ton: 0, densite: 0 };
+					const bord = Math.pow(1 - clamp(nz), 2.2);
+					const dessous = smooth(0.2, 0.05, v);
+					return { ton: 0.12 + 0.55 * bord + 0.3 * dessous + 0.22 * s, densite: 0.7 + 0.7 * bord };
+				},
+			},
+			(n * 0.62 * b.l) / longueurs,
+			rnd,
+		);
+		// Ventouses : deux rangées d'anneaux clairs, de plus en plus petits.
+		const quota = (n * 0.13 * b.l) / longueurs;
+		const pasV = 34;
+		for (let i = 0; i < quota; i++) {
+			const k = Math.floor(rnd() ** 1.3 * pasV);
+			const rang = k % 2 ? 0.07 : 0.19;
+			const s = 0.1 + (0.8 * (k + 0.5)) / pasV;
+			const c = tube(s, rang);
+			const anneau = rnd() < 0.75;
+			const t = rnd() * TAU;
+			const taille = rayon(s) * 0.36 * (anneau ? 1 : 0.5 * rnd());
+			out.push(c[0] + taille * Math.cos(t), c[1] + taille * Math.sin(t), c[2] + 0.02, anneau ? 0.97 : 0.1);
+		}
+	}
+
+	// Membrane à la naissance des bras.
+	semer(
+		out,
+		{
+			poids: 1,
+			at: (u, v) => {
+				const t = u * Math.PI;
+				const a = v * TAU;
+				return [0.17 * Math.sin(t) * Math.cos(a), -0.01 + 0.1 * Math.cos(t), 0.1 + 0.12 * Math.sin(t) * Math.sin(a)];
+			},
+			look: (u, v, nz) => (nz > 0 ? { ton: 0, densite: 0 } : { ton: 0.14 + 0.1 * Math.sin(v * 50) ** 2 + 0.1 * u, densite: 1 }),
+		},
+		n * 0.03,
+		rnd,
+	);
+
+	const visibles = masquer(out, 0.02, 0.06);
+	// Yeux : anneau clair et pupille horizontale.
+	for (const cote of [-1, 1]) {
+		const o = axe(0.17);
+		for (let i = 0; i < n * 0.007; i++) {
+			const t = rnd() * TAU;
+			const pupille = rnd() < 0.45;
+			const k = pupille ? Math.sqrt(rnd()) : 1 + gauss(rnd) * 0.07;
+			visibles.push(
+				o[0] + cote * 0.098 + k * Math.cos(t) * (pupille ? 0.021 : 0.036),
+				o[1] + k * Math.sin(t) * (pupille ? 0.009 : 0.03),
+				o[2] + 0.17,
+				pupille ? 0 : 1,
+			);
+		}
+	}
+	return finir(visibles, n, rnd);
+}
+
+/* ----- Galaxie spirale ----- */
+
+function galaxie(n: number, rnd: Alea): Nuage {
+	// (rayon moyen de l'orbite, angle initial, sorte + hauteur, grain). Sortes : 0 pour une
+	// étoile du disque, 2 pour une région qui s'allume dans les bras, 4 pour le bulbe.
+	// Les bras ne sont pas dessinés ici : ils naissent de la forme des orbites.
+	const out: number[] = [];
+	for (let i = 0; i < n; i++) {
+		const tirage = rnd();
+		const phi = rnd() * TAU;
+		if (tirage < 0.13) {
+			const u = rnd() * 2 - 1;
+			const k = 0.012 + 0.075 * Math.abs(gauss(rnd));
+			out.push(k * Math.sqrt(1 - u * u), phi, 4 + clamp(k * u * 0.8, -0.4, 0.4), rnd());
+		} else {
+			const a = tirage < 0.9 ? 0.09 + 0.93 * Math.pow(rnd(), 0.72) : 0.1 - 0.42 * Math.log(1 - 0.95 * rnd());
+			const sorte = rnd() < 0.2 ? 2 : 0;
+			out.push(a, phi, sorte + clamp(gauss(rnd) * 0.011, -0.4, 0.4), rnd());
+		}
+	}
+	return brut(out);
+}
+
+/* ----- Trou noir ----- */
+
+function trouNoir(n: number, rnd: Alea): Nuage {
+	// (avancement ou rayon, angle, sorte, grain). Sortes : 0 pour l'image directe du
+	// disque, 1 pour l'image secondaire, 2 pour l'ombre. L'avancement va de 0 (bord
+	// externe) à 1 (horizon) : le programme en tire le rayon et l'angle au fil du temps.
+	const out = new Float32Array(n * 4);
+	const ombre = Math.round(n * 0.2); // en premier, donc dessinée sous le disque
+	for (let i = 0; i < n; i++) {
+		const sorte = i < ombre ? 2 : rnd() < 0.2 ? 1 : 0;
+		out.set([sorte === 2 ? 2.56 * Math.sqrt(rnd()) : rnd(), rnd() * TAU, sorte, rnd()], i * 4);
+	}
+	return out;
+}
+
+/* ----- Pissenlit ----- */
+
+/** Nombre de graines sur la tête du pissenlit (partagé avec le programme). */
+export const GRAINES_PISSENLIT = 170;
+export const SOIES_PISSENLIT = 22;
+
+function pissenlit(n: number, rnd: Alea): Nuage {
+	// Graines : (numéro, position le long de la tige, soie + écart, ton).
+	// Tige et cœur : (-1, x, y, ton).
+	const out: number[] = [];
+	for (let i = 0; i < n; i++) {
+		const tirage = rnd();
+		const graine = Math.floor(rnd() * GRAINES_PISSENLIT);
+		const soie = Math.floor(rnd() * SOIES_PISSENLIT);
+		if (tirage < 0.06) {
+			// Tige creuse, un peu courbée, plus claire sur les bords.
+			const h = rnd();
+			const u = Math.sin((rnd() - 0.5) * Math.PI);
+			out.push(-1, -0.16 * h * h + u * (0.014 + 0.007 * h), -0.05 - 1.25 * h, 0.12 + 0.5 * Math.abs(u) ** 4 + 0.12 * rnd());
+		} else if (tirage < 0.1) {
+			// Réceptacle au centre.
+			const t = rnd() * TAU;
+			const k = Math.sqrt(rnd());
+			out.push(-1, 0.055 * k * Math.cos(t), -0.01 + 0.05 * k * Math.sin(t), 0.05 + 0.35 * k ** 4);
+		} else if (tirage < 0.17) {
+			out.push(graine, 0.12 + 0.13 * rnd(), soie + 0.07 * rnd(), 0.05 + 0.15 * rnd());
+		} else if (tirage < 0.31) {
+			out.push(graine, 0.24 + 0.42 * rnd(), soie + 0.012 * rnd(), 0.3 + 0.25 * rnd());
+		} else {
+			// Aigrette : des soies qui s'ouvrent en parasol.
+			const q = rnd() ** 0.8;
+			out.push(graine, 0.66 + 0.3 * q ** 0.85, soie + 0.95 * q, 0.58 + 0.42 * q + 0.1 * (rnd() - 0.5));
+		}
+	}
+	return brut(out);
+}
+
+/* ----- Vague ----- */
+
+function vague(n: number, rnd: Alea): Nuage {
+	// Paramètres seulement : le contour change sans cesse (vague.ts), et le programme y place
+	// chaque particule. Le dernier paramètre z donne la sorte : 0 eau qui monte, 1 à 2 écume
+	// accrochée à la crête (z - 1 : place le long de la crête), 2.5 embruns, 3.5 mer.
+	const out: number[] = [];
+	for (let i = 0; i < n * 0.58; i++) out.push(rnd(), rnd(), 0, rnd());
+
+	// Écume, dans le repère de la crête : x le long de l'eau, y vers l'extérieur. Dense sur le
+	// bord, elle s'amincit vers l'intérieur de la vague.
+	for (let i = 0; i < n * 0.16; i++) {
+		const t = rnd() ** 0.8;
+		const dehors = rnd() < 0.45;
+		const y = dehors ? 0.032 * rnd() ** 1.6 : -0.1 * rnd() ** 2.2;
+		out.push(0.01 * gauss(rnd), y, 1 + 0.999 * t, 0.98 - 0.35 * rnd() ** 2);
+	}
+	for (let i = 0; i < n * 0.035; i++) out.push(rnd(), rnd(), 2.5, rnd());
+
+	// Mer autour de la vague : (place d'un bord à l'autre, profondeur).
+	const mer = n - out.length / 4;
+	for (let i = 0; i < mer; i++) out.push(rnd(), rnd() ** 1.2, 3.5, rnd());
+	return brut(out);
+}
+
+/* ----- Colibri ----- */
+
+function colibri(n: number, rnd: Alea): Nuage {
+	// Construit tourné vers la droite, puis retourné. Le corps est en (x, y, z). Les ailes
+	// sont à plat, en coordonnées locales, avec z = 10 (devant) ou 20 (derrière).
+	const cx = courbe([[0, -0.3], [0.2, -0.2], [0.42, -0.07], [0.6, 0.05], [0.74, 0.13], [0.87, 0.23], [1, 0.345]]);
+	const cy = courbe([[0, -0.42], [0.2, -0.24], [0.42, -0.04], [0.6, 0.14], [0.74, 0.29], [0.87, 0.385], [1, 0.4]]);
+	const epaisseur = courbe([[0, 0.032], [0.2, 0.085], [0.42, 0.134], [0.6, 0.128], [0.74, 0.092], [0.87, 0.1], [0.95, 0.068], [1, 0.016]]);
+	const corps = (u: number, v: number): V3 => {
+		const e = 0.01;
+		const [u0, u1] = [Math.max(0, u - e), Math.min(1, u + e)];
+		const t = Math.atan2(cy(u1) - cy(u0), cx(u1) - cx(u0));
+		const a = v * TAU;
+		const k = epaisseur(u);
+		return [cx(u) - Math.sin(t) * k * Math.cos(a), cy(u) + Math.cos(t) * k * Math.cos(a), 0.9 * k * Math.sin(a)];
+	};
+	const out: number[] = [];
+	semer(
+		out,
+		{
+			poids: 1,
+			flou: 0.0025,
+			at: corps,
+			look: (u, v, nz0) => {
+				const a = v * TAU;
+				if (Math.sin(a) < 0) return { ton: 0, densite: 0 };
+				const nz = Math.abs(nz0);
+				const bord = Math.pow(1 - clamp(nz), 2.4);
+				const c = Math.cos(a); // 1 : dos, -1 : ventre
+				const ventre = smooth(0.15, -0.45, c);
+				// Plumes en écailles, plus petites vers la tête.
+				const rang = u * 30;
+				const ecaille = Math.abs(Math.sin(a * 9 + (Math.floor(rang) % 2) * 1.57)) * (rang % 1);
+				const gorge = smooth(0.62, 0.68, u) * smooth(0.95, 0.88, u) * smooth(0.12, -0.12, c);
+				const ton = 0.1 + 0.34 * ventre + 0.45 * bord + 0.26 * ecaille + gorge * (0.75 * ecaille + 0.2);
+				return { ton, densite: 0.8 + 0.6 * bord + 0.5 * ecaille + 0.6 * gorge };
+			},
+		},
+		n * 0.42,
+		rnd,
+	);
+	// Bec long et fin, un peu courbé.
+	for (let i = 0; i < n * 0.03; i++) {
+		const t = rnd();
+		const k = 0.011 * (1 - t) + 0.0025;
+		const u = rnd() * 2 - 1;
+		out.push(0.335 + 0.43 * t, 0.4 + 0.055 * t - 0.035 * t * t + u * k, 0, u > 0.45 ? 0.75 : 0.06 + 0.15 * rnd());
+	}
+	// Queue : plumes étroites en éventail.
+	const plumes = 7;
+	for (let i = 0; i < n * 0.12; i++) {
+		const f = Math.floor(rnd() * plumes);
+		const a = -2.23 + (f - (plumes - 1) / 2) * 0.115;
+		const t = Math.sqrt(rnd());
+		const l = 0.42 - 0.02 * Math.abs(f - 3);
+		const g = rnd() * 2 - 1;
+		const k = 0.034 * Math.sin(Math.PI * Math.min(1, 0.12 + 0.8 * t)) ** 0.6 * g;
+		out.push(
+			-0.27 + Math.cos(a) * l * t - Math.sin(a) * k,
+			-0.38 + Math.sin(a) * l * t + Math.cos(a) * k,
+			-0.02 * f,
+			0.12 + 0.68 * Math.abs(g) ** 5 + 0.3 * smooth(0.82, 1, t) + 0.1 * rnd(),
+		);
+	}
+	// Œil.
+	for (let i = 0; i < n * 0.006; i++) {
+		const a = rnd() * TAU;
+		const anneau = rnd() < 0.4;
+		const k = anneau ? 0.024 + 0.002 * gauss(rnd) : 0.018 * Math.sqrt(rnd());
+		out.push(0.255 + k * Math.cos(a), 0.405 + k * Math.sin(a), 0.11, anneau ? 0.95 : 0);
+	}
+	const total = finir(out, Math.round(n * 0.64), rnd);
+	const tout = new Float32Array(n * 4);
+	const reste = n - total.length / 4;
+	// Ailes : longues rémiges qui convergent vers la pointe.
+	for (let i = 0; i < reste; i++) {
+		const x = rnd() ** 0.85;
+		const largeur = 0.27 * Math.sin(Math.PI * Math.min(1, 0.1 + 0.55 * x)) * (1 - x ** 3.2) + 0.012;
+		const q = rnd();
+		const remige = (q * 11) % 1;
+		const bord = Math.abs(remige * 2 - 1) ** 4;
+		const avant = smooth(0.09, 0.02, q);
+		const ton = 0.16 + 0.55 * bord + 0.35 * avant + 0.2 * x + 0.12 * rnd();
+		tout.set([x, 0.05 * Math.sin(x * 2.6) - largeur * q, i % 5 < 3 ? 10 : 20, clamp(ton)], i * 4);
+	}
+	tout.set(total, reste * 4);
+	// Vers la gauche, du côté du texte. Les ailes sont retournées par le programme.
+	for (let i = reste; i < n; i++) tout[i * 4] *= -1;
+	return tout;
+}
+
+/** Mélange les points (Fisher-Yates) sans rien changer à leurs valeurs. */
+function brut(points: number[]): Nuage {
+	const out = Float32Array.from(points);
+	const alea = mulberry(97);
+	for (let i = out.length / 4 - 1; i > 0; i--) {
+		const j = Math.floor(alea() * (i + 1));
+		for (let k = 0; k < 4; k++) {
+			const t = out[i * 4 + k];
+			out[i * 4 + k] = out[j * 4 + k];
+			out[j * 4 + k] = t;
+		}
+	}
+	return out;
+}
+
+const generateurs: Record<Forme, (n: number, rnd: Alea) => Nuage> = {
+	meduse,
+	corail,
+	baleine,
+	pieuvre,
+	galaxie,
+	'trou-noir': trouNoir,
+	pissenlit,
+	vague,
+	colibri,
+};
+
+const graines: Partial<Record<Forme, number>> = { meduse: 11, corail: 29, baleine: 5 };
+
+export const creerForme = (forme: Forme, n: number) => generateurs[forme](n, mulberry(graines[forme] ?? 7));

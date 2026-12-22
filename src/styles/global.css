@@ -18,30 +18,31 @@
 
 /* ----- Thèmes ----- */
 
+/* Thème Omarchy « Helios » (Alexandre Leblanc) */
 :root,
-[data-theme='clair'] {
-	color-scheme: light;
-	--bg-deep: #eeece5;
-	--bg: #f8f7f2;
-	--surface: #ffffff;
-	--surface-2: #efede6;
-	--border-subtle: #e2dfd5;
-	--border-strong: #bcb7a9;
-	--text: #18181c;
-	--text-secondary: #383840;
-	--text-muted: #5b5b64;
-	--brand: #2f7a4b;
-	--brand-ink: #ffffff;
-	--accent-2: #3b6bd6;
-	--warn: #9a5a00;
-	--selection: #d9d4c4;
-	--hero-bg: linear-gradient(105deg, #ebe5d6 5%, #d3d8c8 50%, #b3c3b1 100%);
-	--hero-halo: #dfe0d1;
-	--hero-accent: #1f5c36;
-	--grain-0: #123524;
-	--grain-1: #3a7a56;
-	--grain-2: #a4cdb0;
-	--grain-3: #ffffff;
+[data-theme='helios'] {
+	color-scheme: dark;
+	--bg-deep: #000000;
+	--bg: #070503;
+	--surface: #100c06;
+	--surface-2: #18120a;
+	--border-subtle: #1f170c;
+	--border-strong: #4a3818;
+	--text: #f5e1a4;
+	--text-secondary: #e2cc8f;
+	--text-muted: #a8894a;
+	--brand: #ffb938;
+	--brand-ink: #000000;
+	--warn: #ff8f5a;
+	--selection: #4a3818;
+	--hero-bg: linear-gradient(105deg, #000000 5%, #070402 50%, #160c03 100%);
+	--hero-fort: #fff0c4;
+	--hero-texte: #e2cc8f;
+	--hero-encre: #1a0d02;
+	--grain-0: #5a2708;
+	--grain-1: #c2650f;
+	--grain-2: #ffb938;
+	--grain-3: #fff3cf;
 }
 
 [data-theme='tokyo-night'] {
@@ -57,12 +58,12 @@
 	--text-muted: #8b93b8;
 	--brand: #9ece6a;
 	--brand-ink: #0c0e10;
-	--accent-2: #7aa2f7;
 	--warn: #e0af68;
 	--selection: #292e42;
 	--hero-bg: linear-gradient(105deg, #1c1a29 5%, #191b29 50%, #1f2640 100%);
-	--hero-halo: #191b29;
-	--hero-accent: var(--brand);
+	--hero-fort: #eef2ff;
+	--hero-texte: #b4c0ea;
+	--hero-encre: #141a33;
 	--grain-0: #2b3c6b;
 	--grain-1: #5479c9;
 	--grain-2: #a3bbf5;
@@ -83,44 +84,120 @@
 	--text-muted: #5f5a51;
 	--brand: #3e6b2a;
 	--brand-ink: #ffffff;
-	--accent-2: #2f74a3;
-	--pf-2: #6aa8d0;
 	--warn: #9a5a00;
 	--selection: #cfe5f3;
 	--hero-bg: linear-gradient(105deg, #dad2de 5%, #c4c8da 50%, #a9b9d2 100%);
-	--hero-halo: #cbcddd;
-	--hero-accent: #2a4d1b;
+	--hero-fort: #14244a;
+	--hero-texte: #33436a;
+	--hero-encre: #ffffff;
 	--grain-0: #182a52;
 	--grain-1: #3a5f9f;
 	--grain-2: #a0c0e8;
 	--grain-3: #ffffff;
 }
 
-/* Thème Omarchy « Helios » (Alexandre Leblanc) */
-[data-theme='helios'] {
+/* Phare : bleu nuit, orange et platine (coolors 000000-14213d-fca311-e5e5e5-ffffff) */
+[data-theme='phare'] {
 	color-scheme: dark;
-	--bg-deep: #000000;
-	--bg: #070503;
-	--surface: #100c06;
-	--surface-2: #18120a;
-	--border-subtle: #1f170c;
-	--border-strong: #4a3818;
-	--text: #f5e1a4;
-	--text-secondary: #e2cc8f;
-	--text-muted: #a8894a;
-	--brand: #ffb938;
+	--bg-deep: #0c152b;
+	--bg: #14213d;
+	--surface: #1a2949;
+	--surface-2: #213258;
+	--border-subtle: #263862;
+	--border-strong: #4d6296;
+	--text: #ffffff;
+	--text-secondary: #e5e5e5;
+	--text-muted: #a9b2c6;
+	--brand: #fca311;
 	--brand-ink: #000000;
-	--accent-2: #f4c430;
-	--pf-2: #ff8f5a;
-	--warn: #ff8f5a;
-	--selection: #4a3818;
-	--hero-bg: linear-gradient(105deg, #000000 5%, #070402 50%, #160c03 100%);
-	--hero-halo: #050301;
-	--hero-accent: var(--brand);
-	--grain-0: #5a2708;
-	--grain-1: #c2650f;
-	--grain-2: #ffb938;
-	--grain-3: #fff3cf;
+	--warn: #ffb59a;
+	--selection: #3b4c7c;
+	--hero-bg: linear-gradient(105deg, #000000 5%, #0b1223 45%, #1b2c52 100%);
+	--hero-fort: #ffffff;
+	--hero-texte: #d3d7e0;
+	--hero-encre: #14213d;
+	--grain-0: #31457a;
+	--grain-1: #fca311;
+	--grain-2: #e5e5e5;
+	--grain-3: #ffffff;
+}
+
+/* Sous-bois : olive, crème et caramel (coolors 606c38-283618-fefae0-dda15e-bc6c25) */
+[data-theme='sous-bois'] {
+	color-scheme: dark;
+	--bg-deep: #1e2912;
+	--bg: #283618;
+	--surface: #2f3f1d;
+	--surface-2: #364622;
+	--border-subtle: #3f5029;
+	--border-strong: #606c38;
+	--text: #fefae0;
+	--text-secondary: #e4e2c3;
+	--text-muted: #b9bc93;
+	--brand: #dfa663;
+	--brand-ink: #1e2912;
+	--warn: #f2a27a;
+	--selection: #606c38;
+	--hero-bg: linear-gradient(105deg, #1a240f 5%, #283618 50%, #414f26 100%);
+	--hero-fort: #fefae0;
+	--hero-texte: #dddcba;
+	--hero-encre: #283618;
+	--grain-0: #606c38;
+	--grain-1: #bc6c25;
+	--grain-2: #dda15e;
+	--grain-3: #fefae0;
+}
+
+/* Ardoise : bleus gris et coquille d'œuf (coolors 0d1321-1d2d44-3e5c76-748cab-f0ebd8) */
+[data-theme='ardoise'] {
+	color-scheme: dark;
+	--bg-deep: #090d18;
+	--bg: #0d1321;
+	--surface: #131c2e;
+	--surface-2: #1d2d44;
+	--border-subtle: #1d2d44;
+	--border-strong: #3e5c76;
+	--text: #f0ebd8;
+	--text-secondary: #cfcdc2;
+	--text-muted: #a19f98;
+	--brand: #7f98b8;
+	--brand-ink: #0d1321;
+	--warn: #e3b27a;
+	--selection: #3e5c76;
+	--hero-bg: linear-gradient(105deg, #0d1321 5%, #152034 50%, #26394f 100%);
+	--hero-fort: #f0ebd8;
+	--hero-texte: #bfc6cc;
+	--hero-encre: #0d1321;
+	--grain-0: #3e5c76;
+	--grain-1: #748cab;
+	--grain-2: #c3c8c8;
+	--grain-3: #f0ebd8;
+}
+
+/* Coquelicot : crème, rouges et bleu marine (coolors 780000-c1121f-fdf0d5-003049-669bbc) */
+[data-theme='coquelicot'] {
+	color-scheme: light;
+	--bg-deep: #f7e6c4;
+	--bg: #fdf0d5;
+	--surface: #fff8e9;
+	--surface-2: #f7e6c4;
+	--border-subtle: #ead8b2;
+	--border-strong: #669bbc;
+	--text: #003049;
+	--text-secondary: #21485d;
+	--text-muted: #4b6371;
+	--brand: #c1121f;
+	--brand-ink: #ffffff;
+	--warn: #780000;
+	--selection: #bcd3df;
+	--hero-bg: linear-gradient(105deg, #fdf0d5 5%, #e3dfd0 50%, #a3c0d0 100%);
+	--hero-fort: #003049;
+	--hero-texte: #1c4459;
+	--hero-encre: #fdf0d5;
+	--grain-0: #780000;
+	--grain-1: #c1121f;
+	--grain-2: #f0a594;
+	--grain-3: #fffaf0;
 }
 
 :root {
