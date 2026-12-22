@@ -30,7 +30,7 @@ const categories = groupes
 ---
 
 <Base>
-	<!-- Héros : nom en pixels sur un champ d'ondes -->
+	<!-- Héros : nom en pixels sur des formes de particules -->
 	<section class="hero">
 		<PixelField />
 		<div class="hero-inner container">
@@ -177,7 +177,7 @@ const categories = groupes
 		position: relative;
 		margin-top: calc(-1 * var(--nav-h));
 		min-height: max(36rem, 100svh);
-		background: var(--bg-deep);
+		background: var(--hero-bg);
 		border-bottom: 1px solid var(--border-subtle);
 		overflow: hidden;
 	}
@@ -205,7 +205,7 @@ const categories = groupes
 
 	/* Moins d'espace en haut : le bloc nom + texte est placé au-dessus du centre. */
 	.spacer-top {
-		flex: 0.45;
+		flex: 0.22;
 	}
 
 	.pf-name {
@@ -224,13 +224,12 @@ const categories = groupes
 		margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
 	}
 
-	/* Fond adouci derrière le texte pour qu'il reste lisible sur les ondes. */
 	/* Halo de la couleur du fond autour des lettres, pour la lisibilité. */
 	.hero-text h1,
 	.hero-text p {
 		text-shadow:
-			0 0 10px var(--bg),
-			0 0 18px var(--bg);
+			0 0 10px var(--hero-halo),
+			0 0 18px var(--hero-halo);
 	}
 
 	.hero h1 {
@@ -261,12 +260,12 @@ const categories = groupes
 		margin-top: 1.25rem;
 		font-family: var(--font-mono);
 		font-size: 12px;
-		color: var(--text-muted);
+		color: var(--text-secondary);
 	}
 
 	.counts b {
 		font-weight: 600;
-		color: var(--brand);
+		color: var(--hero-accent);
 	}
 
 	@media (max-width: 700px) {

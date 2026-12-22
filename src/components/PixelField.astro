@@ -1,18 +1,24 @@
 ---
-// Fond animé du héros : interférence de trois ondes sphériques avec une onde plane.
-// Le nom en pixels suit les mêmes ondes. Les éléments [data-pf-quiet]
-// atténuent le contraste du fond pour préserver la lisibilité.
+// Fond animé du héros : des milliers de particules forment tour à tour une baleine,
+// une méduse et un corail (WebGL, voir scripts/particules.ts). Par-dessus, le nom en
+// pixels est éclairé par l'interférence de trois ondes sphériques avec une onde plane.
+// Les particules s'effacent derrière les éléments [data-pf-quiet].
 ---
 
+<canvas class="particles" aria-hidden="true"></canvas>
 <canvas class="pixel-field" aria-hidden="true"></canvas>
 
 <style>
+	.particles,
 	.pixel-field {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
+	}
+
+	.pixel-field {
 		animation: warmup 1.2s ease-out both;
 	}
 
@@ -30,6 +36,7 @@
 </style>
 
 <script>
+	import { creerParticules } from '../scripts/particules';
 	import { blockSize, cells, narrowLines } from '../scripts/pixel-font';
 
 	type RGB = [number, number, number];
@@ -49,18 +56,19 @@
 	function start() {
 		stop?.();
 		const canvas = document.querySelector<HTMLCanvasElement>('.pixel-field');
+		const fond = document.querySelector<HTMLCanvasElement>('.particles');
 		const host = canvas?.parentElement;
 		const anchor = host?.querySelector<HTMLElement>('[data-pf-name]');
 		const ctx = canvas?.getContext('2d');
-		if (!canvas || !host || !anchor || !ctx) return;
-
-		const surface = document.createElement('canvas');
-		const surfaceCtx = surface.getContext('2d');
-		if (!surfaceCtx) return;
+		if (!canvas || !fond || !host || !anchor || !ctx) return;
 
 		const name = anchor.dataset.pfName ?? '';
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const narrowQuery = matchMedia('(max-width: 700px)');
+		// Moins de particules sur les petits écrans et les appareils modestes.
+		const modeste = (navigator.hardwareConcurrency || 4) <= 4;
+		const nombre = narrowQuery.matches ? 26000 : modeste ? 45000 : 85000;
+		const particules = creerParticules(fond, nombre, reduced);
 		const white: RGB = [255, 255, 255];
 		const maxLevel = 31;
 
@@ -69,8 +77,6 @@
 		let pitch = 10; // en pixels physiques
 		let gap = 1;
 		let namePixels: NamePixel[] = [];
-		let surfaceImage: ImageData;
-		let quietFactor = new Float32Array(0);
 		let palette = readPalette();
 		const pointer = { x: -Infinity, y: -Infinity };
 		const ripples: { x: number; y: number; start: number; click: boolean }[] = [];
@@ -95,24 +101,20 @@
 		const t0 = performance.now();
 		let raf = 0;
 		let lastFrame = 0;
+		let lastTick = 0;
 		let visible = true;
 
 		function readPalette() {
 			const css = getComputedStyle(document.documentElement);
-			const clair = document.documentElement.dataset.theme === 'clair';
-			const light = css.colorScheme === 'light' || clair;
+			const light = css.colorScheme === 'light';
 			const bg = hex(css.getPropertyValue('--bg-deep'));
 			const lum = Math.round(0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]);
 			const neutral: RGB = [lum, lum, lum];
 			const ink: RGB = light ? [0, 0, 0] : white;
 			const dim = mixRGB(neutral, ink, light ? 0.94 : 0.38);
-			// Sur fond clair, plus l'intensité augmente, moins on applique d'encre.
-			const exposure = light ? { base: 0.19, gain: -0.31 } : { base: 0.048, gain: 0.22 };
+			particules?.couleurs([0, 1, 2, 3].map((i) => hex(css.getPropertyValue(`--grain-${i}`))));
 			return {
-				bg,
-				ink,
 				light,
-				exposure: clair ? { base: 0.26, gain: -0.51 } : exposure,
 				name: Array.from({ length: maxLevel + 1 }, (_, level) => mix(dim, white, level / maxLevel)),
 			};
 		}
@@ -147,39 +149,21 @@
 				}
 			}
 
-			// Échantillonnage fin de la surface, interpolé au rendu pour éviter les
-			// contours en escalier tout en limitant le coût de l'animation.
-			const spacing = Math.max(2, Math.sqrt((rect.width * rect.height) / 100000));
-			surface.width = Math.max(2, Math.ceil(rect.width / spacing));
-			surface.height = Math.max(2, Math.ceil(rect.height / spacing));
-			surfaceImage = surfaceCtx!.createImageData(surface.width, surface.height);
-			quietFactor = new Float32Array(surface.width * surface.height).fill(1);
-
-			const quiet = Array.from(host!.querySelectorAll<HTMLElement>('[data-pf-quiet]')).map((el) => {
+			// Zones où les particules s'effacent : le texte, puis le nom, plus légèrement.
+			const zone = (el: Element, min: number, marge: number) => {
 				const q = el.getBoundingClientRect();
 				return {
-					mx: (q.left - rect.left + q.width / 2) * dpr,
-					my: (q.top - rect.top + q.height / 2) * dpr,
-					hx: (q.width / 2 + 12) * dpr,
-					hy: (q.height / 2 + 12) * dpr,
+					mx: q.left - rect.left + q.width / 2,
+					my: q.top - rect.top + q.height / 2,
+					hx: q.width / 2 + marge,
+					hy: q.height / 2 + marge,
+					min,
 				};
-			});
-
-			for (let r = 0; r < surface.height; r++) {
-				const y = ((r + 0.5) * canvas!.height) / surface.height;
-				for (let c = 0; c < surface.width; c++) {
-					const x = ((c + 0.5) * canvas!.width) / surface.width;
-					const i = r * surface.width + c;
-					for (const q of quiet) {
-						const dx = Math.abs(x - q.mx) / q.hx;
-						const dy = Math.abs(y - q.my) / q.hy;
-						const d = Math.cbrt(dx ** 3 + dy ** 3);
-						const t = Math.min(1, Math.max(0, (d - 0.55) / 0.85));
-						const factor = 0.1 + 0.9 * t * t * (3 - 2 * t);
-						quietFactor[i] = Math.min(quietFactor[i], factor);
-					}
-				}
-			}
+			};
+			particules?.taille(rect.width, rect.height, dpr, narrowQuery.matches, [
+				...Array.from(host!.querySelectorAll('[data-pf-quiet]'), (el) => zone(el, 0.1, 24)),
+				zone(anchor!, 0.25, 16),
+			]);
 		}
 
 		function draw(now: number) {
@@ -226,8 +210,8 @@
 				}
 
 				// Onde du clic : E = a e^{-u²/2σ²} e^{iku} / √d, avec u = d - ct.
-				// Elle s'ajoute au même champ complexe que le fond : elle interfère
-				// avec les franges du fond et avec les autres cercles qu'elle croise.
+				// Elle s'ajoute au même champ complexe que les autres : elle interfère
+				// avec elles et avec les autres cercles qu'elle croise.
 				for (const front of fronts) {
 					const dx = x - front.x;
 					const dy = y - front.y;
@@ -241,30 +225,7 @@
 				return (real * real + imaginary * imaginary) / peakIntensity;
 			}
 
-			const sw = surface.width;
-			const sh = surface.height;
-			const stepX = W / sw;
-			const stepY = H / sh;
-			const data = surfaceImage.data;
-			const { bg, ink, exposure } = palette;
-			for (let r = 0; r < sh; r++) {
-				for (let c = 0; c < sw; c++) {
-					const i = r * sw + c;
-					const value = intensity((c + 0.5) * stepX, (r + 0.5) * stepY);
-					const shade = (exposure.base + exposure.gain * value) * quietFactor[i];
-					const offset = i * 4;
-					data[offset] = bg[0] + (ink[0] - bg[0]) * shade;
-					data[offset + 1] = bg[1] + (ink[1] - bg[1]) * shade;
-					data[offset + 2] = bg[2] + (ink[2] - bg[2]) * shade;
-					data[offset + 3] = 255;
-				}
-			}
-
-			surfaceCtx!.putImageData(surfaceImage, 0, 0);
-			ctx!.imageSmoothingEnabled = true;
-			ctx!.imageSmoothingQuality = 'high';
-			ctx!.drawImage(surface, 0, 0, W, H);
-
+			ctx!.clearRect(0, 0, W, H);
 			const nameBuckets: NamePixel[][] = palette.name.map(() => []);
 			const hoverR = pitch * finesse * 1.6;
 			const size = pitch - gap;
@@ -277,7 +238,6 @@
 				if (palette.light) ctx!.fillRect(pixel.x, pixel.y, size, size);
 				const cx = pixel.x + size / 2;
 				const cy = pixel.y + size / 2;
-				// La même intensité éclaire le fond et le centre de chaque pixel.
 				const brightness = Math.min(1, Math.max(0, (intensity(cx, cy) - 0.15) / 0.30));
 				const flash = elapsed - pixel.delay < 140 && !reduced;
 				const near = Math.hypot(cx - pointer.x, cy - pointer.y) < hoverR;
@@ -299,7 +259,10 @@
 		function loop(now: number) {
 			raf = 0;
 			if (!visible || document.hidden) return;
-			// Limite le coût du rendu de la surface à environ 40 images/s.
+			// Après une pause (onglet caché), l'animation reprend où elle était.
+			particules?.dessiner(lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0);
+			lastTick = now;
+			// Le nom change lentement : environ 40 images/s suffisent.
 			if (now - lastFrame > 24) {
 				lastFrame = now;
 				draw(now);
@@ -307,8 +270,16 @@
 			raf = requestAnimationFrame(loop);
 		}
 
+		/** Dessine une image tout de suite (redimensionnement, thème, animations réduites). */
+		function render() {
+			draw(performance.now());
+			particules?.dessiner(0);
+		}
+
 		const play = () => {
-			if (!reduced && !raf) raf = requestAnimationFrame(loop);
+			if (reduced || raf) return;
+			lastTick = 0;
+			raf = requestAnimationFrame(loop);
 		};
 
 		const onPointer = (e: MouseEvent) => {
@@ -320,20 +291,23 @@
 			if (!click) {
 				pointer.x = x;
 				pointer.y = y;
+				particules?.pointeur(x / dpr, y / dpr);
 			}
 			const now = performance.now();
 			if (reduced) {
 				draw(now);
 				return;
 			}
-			// Seul le clic crée une onde. Le survol éclaire seulement le nom.
+			// Seul le clic crée une onde. Le survol éclaire le nom et écarte les particules.
 			if (!click) return;
+			particules?.onde(x / dpr, y / dpr);
 			ripples.push({ x, y, start: now, click });
 			if (ripples.length > 6) ripples.shift();
 		};
 		const onLeave = () => {
 			pointer.x = -Infinity;
 			pointer.y = -Infinity;
+			particules?.quitter();
 			if (reduced) draw(performance.now());
 		};
 		const onVisibility = () => play();
@@ -344,15 +318,16 @@
 		});
 		const ro = new ResizeObserver(() => {
 			layout();
-			draw(performance.now());
+			render();
 		});
 		const themeObserver = new MutationObserver(() => {
 			palette = readPalette();
-			draw(performance.now());
+			render();
 		});
 
 		layout();
-		draw(performance.now());
+		render();
+		if (reduced) particules?.pret.then(render);
 		io.observe(host);
 		ro.observe(host);
 		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -363,7 +338,7 @@
 		// Les polices peuvent changer la position du texte.
 		document.fonts?.ready.then(() => {
 			layout();
-			draw(performance.now());
+			render();
 		});
 		play();
 
@@ -377,6 +352,7 @@
 			host.removeEventListener('click', onPointer);
 			host.removeEventListener('pointerleave', onLeave);
 			document.removeEventListener('visibilitychange', onVisibility);
+			particules?.arreter();
 			stop = undefined;
 		};
 	}
